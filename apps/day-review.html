@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 누적 복습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for a middle-schooler: calm, clear, a little playful
+   IDEA the academy notebook: teal spiral wordbook, ruled paper, teacher's red pen marks
+   PICTURE the working card / test sheet itself, drawn as a ruled page with spiral holes
+   COLOUR teal #0f8b8d field, paper white, ink, red pen #d7263d for marks and scores
+   TYPE Lexend for English + UI, Gowun Dodum for Korean, Nanum Pen Script for red-pen marks
+   LAYOUT teal band (title, day chips, tabs) on top, one centred page below; same stack on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4faf9,#0c1b1b);--paper:light-dark(#ffffff,#132726);--ink:light-dark(#16232a,#e6efee);--mute:light-dark(#5b6b70,#9db3b1);--teal:light-dark(#0f8b8d,#2bb3b0);--tealdk:light-dark(#0a6567,#0d3a3a);--red:light-dark(#d7263d,#ff6b7c);--line:light-dark(#d6e8f2,#22403f);--soft:light-dark(#e6f4f3,#183332);--ok:light-dark(#0f8b8d,#3cc7c3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,"Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--teal);color:#fff;padding:18px max(16px,4vw) 14px}
+.top h1{margin:0;font-size:clamp(26px,5vw,34px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.top h1 small{font:400 15px/1.4 "Gowun Dodum",sans-serif;opacity:.9;margin-left:8px;letter-spacing:0}
+.days{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:22px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:#fff;color:var(--tealdk);border-color:#fff}
+.chip:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--tealdk);display:flex;overflow-x:auto;padding:0 max(8px,3vw)}
+.tab{flex:none;border:0;background:none;color:#cfeceb;padding:12px 14px;min-height:48px;cursor:pointer;font-weight:600;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:#ffd24a}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--teal);background:var(--paper);color:var(--teal);border-radius:12px;padding:10px 18px;min-height:46px;font-weight:600;cursor:pointer}
+.btn.fill{background:var(--teal);color:#fff}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.redfill{background:var(--red);border-color:var(--red);color:#fff}
+.btn:active{transform:translateY(1px)}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--teal);padding:8px 14px;min-height:42px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+label.chk{display:inline-flex;gap:6px;align-items:center;min-height:42px;cursor:pointer}
+select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:0 10px}
+.meta{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.paper{position:relative;background:var(--paper);border-radius:6px 16px 16px 6px;padding:22px 22px 22px 58px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(0,40,40,.45);background-image:linear-gradient(90deg,transparent 46px,var(--red) 46px,var(--red) 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 33px,var(--line) 33px 34px);background-attachment:local}
+.paper::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:18px;background:radial-gradient(circle at 9px 9px,var(--bg) 6px,var(--teal) 7px,var(--teal) 8.5px,transparent 9px) 0 0/18px 34px repeat-y}
+.card{min-height:300px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.hint{color:var(--mute);font-size:15px;margin-top:12px}
+.hint b{color:var(--teal)}
+.mean{white-space:pre-line;font-family:"Gowun Dodum",sans-serif;font-size:19px;line-height:34px;margin:0}
+.word{font-size:clamp(34px,8vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sa{margin-top:10px;display:grid;gap:4px}
+.sa div{white-space:pre-line}
+.sa b{display:inline-block;width:3em;color:var(--teal)}
+.sa .ant b{color:var(--red)}
+.spk{width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);background:var(--paper);color:var(--teal);display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.spk svg{width:20px;height:20px}
+.pen{font-family:"Nanum Pen Script",cursive;color:var(--red);line-height:1}
+.flipnote{position:absolute;right:16px;bottom:10px;font-size:13px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.acts .btn{min-height:54px;font-size:17px}
+form.q{display:grid;gap:10px;margin-top:14px}
+.fld{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
+.fld span{font-weight:600;color:var(--teal)}
+.fld.ant span{color:var(--red)}
+.fld input{height:46px;font-size:18px;border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:0 12px;width:100%}
+.fld input:focus{outline:none;border-color:var(--teal)}
+.fld.good input{border-color:var(--ok)}
+.fld.bad input{border-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red)}
+.fld .mk{grid-column:2;font-size:24px;margin-top:-4px;color:var(--red)}
+.fld.good .mk{color:var(--ok)}
+.ans{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.score{font-size:clamp(64px,16vw,96px);text-align:center;margin:8px 0}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.item .w{font-weight:700;font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .code{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute);font-weight:400}
+.item .m{grid-column:1/-1;white-space:pre-line;font-family:"Gowun Dodum",sans-serif;font-size:15px}
+.item .sa{grid-column:1/-1;margin:0;font-size:15px}
+.dayh{margin:22px 0 0;font-size:20px;color:var(--teal)}
+.search{width:100%;height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--paper)}
+.cnt{font-family:"Nanum Pen Script",cursive;color:var(--red);font-size:26px;line-height:1}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+h2{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+.exs{font-size:clamp(19px,4.6vw,23px);line-height:34px;margin:0}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--teal);text-align:center;color:var(--mute)}
+.fill{color:var(--teal);font-weight:700;border-bottom:3px solid var(--teal)}
+.fill.bad{color:var(--red);border-color:var(--red)}
+.ko{font-family:"Gowun Dodum",sans-serif;color:var(--mute);margin:6px 0 0;line-height:28px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.opt{border:2px solid var(--line);background:var(--paper);border-radius:12px;min-height:54px;font-size:18px;font-weight:600;cursor:pointer;padding:8px}
+.opt:hover{border-color:var(--teal)}
+.opt.right{border-color:var(--ok);background:var(--soft);color:var(--ok)}
+.opt.wrongpick{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.exline{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);font-size:15px}
+.exline i{display:block;font-style:normal}
+.veil{position:fixed;inset:0;background:rgba(5,25,25,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--paper);border-radius:16px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.dlg h2{margin-bottom:4px}
+@media(max-width:600px){.paper{padding:18px 16px 18px 50px;background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--red) 42px,transparent 42px),repeating-linear-gradient(180deg,transparent 0 33px,var(--line) 33px 34px)}.paper::before{left:9px}.mean{font-size:18px}.top h1 small{display:block;margin:4px 0 0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<a id="hub-back" href="../index.html" style="display:flex;align-items:center;gap:4px;padding:11px 16px;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;color:#1a7f37;background:#ffffff;border-bottom:1px solid #d0d7de;text-decoration:none;-webkit-tap-highlight-color:transparent;position:relative;z-index:20"><span style="font-size:20px;line-height:1">‹</span> 단어장 목록</a>
+
+<header class="top">
+  <h1>Day 누적 복습<small>잊을 만할 때 다시 나와요</small></h1>
+  <div class="days" id="days"></div>
+</header>
+<nav id="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="today">오늘 복습</button>
+  <button class="tab" role="tab" data-tab="card">카드</button>
+  <button class="tab" role="tab" data-tab="test">실전 시험</button>
+  <button class="tab" role="tab" data-tab="ex" id="tab-ex">예문 퀴즈</button>
+  <button class="tab" role="tab" data-tab="sa">동의어·반의어</button>
+  <button class="tab" role="tab" data-tab="list">단어장</button>
+  <button class="tab" role="tab" data-tab="wrong">오답</button>
+</nav>
+<main id="app"></main>
+<script>
+{
+const WORDS = [{"w":"mental","d":41,"m":"a. 정신의, 마음의","t":"a. 정신의, 마음의","s":"","a":"physical","sl":[],"al":["physical"]},{"w":"mention","d":41,"m":"1. n. 언급, 거론\n2. v. 언급[거론]하다, ~에 대해 말하다","t":"n. 언급, 거론\nv. 언급[거론]하다, ~에 대해 말하다","s":"2. refer to","a":"","sl":["refer to"],"al":[]},{"w":"comment","d":41,"m":"n./v. 의견(을 말하다), 논평(하다)","t":"n./v. 의견(을 말하다), 논평(하다)","s":"remark","a":"","sl":["remark"],"al":[]},{"w":"remind","d":41,"m":"1. v. (기억하도록) 상기시키다, 일깨워주다\n2. v. (과거의 일·사람을) 생각나게 하다","t":"v. (기억하도록) 상기시키다, 일깨워주다; (과거의 일·사람을) 생각나게 하다","s":"","a":"","sl":[],"al":[]},{"w":"monument","d":41,"m":"n. 기념물, 기념관","t":"n. 기념물, 기념관","s":"","a":"","sl":[],"al":[]},{"w":"monitor","d":41,"m":"1. n. (컴퓨터·TV의) 화면, 모니터\n2. n. 감시[관찰](자), 감시하는 일\n3. v. 감독[감시]하다, 관찰하다","t":"n. (컴퓨터·TV의) 화면, 모니터; 감시[관찰](자), 감시하는 일\nv. 감독[감시]하다, 관찰하다","s":"","a":"","sl":[],"al":[]},{"w":"summon","d":41,"m":"1. v. 호출하다, (법원에) 소환하다\n2. v. (회의 등을) 소집하다\n3. v. (용기 등을) 내다","t":"v. 호출하다, (법원에) 소환하다; (회의 등을) 소집하다; (용기 등을) 내다","s":"","a":"","sl":[],"al":[]},{"w":"eliminate","d":41,"m":"v. 제거하다, 없애다","t":"v. 제거하다, 없애다","s":"remove, get rid of, do away with","a":"","sl":["remove","get rid of","do away with"],"al":[]},{"w":"preliminary","d":41,"m":"1. a. 예비의, 준비의; 예선의; 서두의\n2. n. 예비, 준비; 예선전; 서두","t":"a. 예비의, 준비의; 예선의; 서두의\nn. 예비, 준비; 예선전; 서두","s":"1. preparatory, introductory","a":"","sl":["preparatory","introductory"],"al":[]},{"w":"limit","d":41,"m":"1. n. (양·속도 등의) 제한(선); 경계\n2. n. 한계(량), 극한, 최대치\n3. v. 제한하다, 한정하다","t":"n. (양·속도 등의) 제한(선); 경계; 한계(량), 극한, 최대치\nv. 제한하다, 한정하다","s":"1. boundary\n3. restrict, confine","a":"","sl":["boundary","restrict","confine"],"al":[]},{"w":"text","d":41,"m":"1. n. 본문, (모든 형태의) 글, 텍스트\n2. n. 원문\n3. v. 문자 메시지를 보내다","t":"n. 본문, (모든 형태의) 글, 텍스트; 원문\nv. 문자 메시지를 보내다","s":"","a":"","sl":[],"al":[]},{"w":"context","d":41,"m":"1. n. (사건 등의) 배경, 정황\n2. n. (문장의) 문맥, 전후 관계","t":"n. (사건 등의) 배경, 정황; (문장의) 문맥, 전후 관계","s":"","a":"","sl":[],"al":[]},{"w":"textile","d":41,"m":"n. 직물, 옷감","t":"n. 직물, 옷감","s":"cloth, fabric","a":"","sl":["cloth","fabric"],"al":[]},{"w":"texture","d":41,"m":"1. n. 감촉, 질감, 결\n2. n. 짜임새, 조화","t":"n. 감촉, 질감, 결; 짜임새, 조화","s":"","a":"","sl":[],"al":[]},{"w":"comprehend","d":41,"m":"v. 이해하다, 파악하다","t":"v. 이해하다, 파악하다","s":"understand, grasp","a":"","sl":["understand","grasp"],"al":[]},{"w":"prison","d":41,"m":"n. 감옥, 교도소","t":"n. 감옥, 교도소","s":"jail","a":"","sl":["jail"],"al":[]},{"w":"imprison","d":41,"m":"v. 수감하다, 감금하다","t":"v. 수감하다, 감금하다","s":"put in jail, confine","a":"","sl":["put in jail","confine"],"al":[]},{"w":"surprise","d":41,"m":"1. v. 놀라게 하다\n2. n. 놀람\n3. n. 뜻밖의 일","t":"v. 놀라게 하다\nn. 놀람; 뜻밖의 일","s":"","a":"","sl":[],"al":[]},{"w":"enterprise","d":41,"m":"1. n. 기업, 회사\n2. n. 진취적인 정신\n3. n. (중요하거나 모험적인) 사업, 계획","t":"n. 기업, 회사; 진취적인 정신; (중요하거나 모험적인) 사업, 계획","s":"1. firm\n3. venture","a":"","sl":["firm","venture"],"al":[]},{"w":"prey","d":41,"m":"1. n. 먹이\n2. n. 희생물, 희생자\n3. v. (+(up)on) 잡아먹다, 먹이로 삼다; 괴롭히다","t":"n. 먹이; 희생물, 희생자\nv. (+(up)on) 잡아먹다, 먹이로 삼다; 괴롭히다","s":"","a":"1. predator","sl":[],"al":["predator"]},{"w":"prosper","d":41,"m":"v. (일·사업 등이) 번영[번창]하다, 성공하다","t":"v. (일·사업 등이) 번영[번창]하다, 성공하다","s":"thrive, succeed","a":"","sl":["thrive","succeed"],"al":[]},{"w":"despair","d":41,"m":"n./v. 절망(하다), 자포자기(하다)","t":"n./v. 절망(하다), 자포자기(하다)","s":"","a":"hope","sl":[],"al":["hope"]},{"w":"please","d":41,"m":"1. v. 기쁘게[즐겁게] 하다, 만족시키다\n2. ad. 제발, 아무쪼록","t":"v. 기쁘게[즐겁게] 하다, 만족시키다\nad. 제발, 아무쪼록","s":"","a":"1. displease","sl":[],"al":["displease"]},{"w":"plead","d":41,"m":"1. v. (+with) 애원하다, 간청[탄원]하다\n2. v. (소송에서) 주장[변론]하다\n※ pleaded-pleaded / pled-pled","t":"v. (+with) 애원하다, 간청[탄원]하다; (소송에서) 주장[변론]하다","s":"1. beg","a":"","sl":["beg"],"al":[]},{"w":"admit","d":42,"m":"1. v. (주로 +to) (사실·비난 등을) 시인[인정]하다\n2. v. 입장[입학]을 허가하다\n※ admitted-admitted","t":"v. (주로 +to) (사실·비난 등을) 시인[인정]하다; 입장[입학]을 허가하다","s":"1. confess (to)","a":"1. deny","sl":["confess (to)"],"al":["deny"]},{"w":"commit","d":42,"m":"1. v. (죄·과실 등을) 범하다, 저지르다\n2. v. 전념[헌신]하다\n3. v. 약속하다, 서약하다\n4. v. (감옥·병원 등에) 보내다\n※ committed-committed","t":"v. (죄·과실 등을) 범하다, 저지르다; 전념[헌신]하다; 약속하다, 서약하다; (감옥·병원 등에) 보내다","s":"","a":"","sl":[],"al":[]},{"w":"committee","d":42,"m":"n. 위원회","t":"n. 위원회","s":"","a":"","sl":[],"al":[]},{"w":"emit","d":42,"m":"v. (가스·빛·열 등을) 내뿜다, 방출하다\n※ emitted-emitted","t":"v. (가스·빛·열 등을) 내뿜다, 방출하다","s":"give off, discharge","a":"absorb","sl":["give off","discharge"],"al":["absorb"]},{"w":"omit","d":42,"m":"v. 생략하다, 빠뜨리다\n※ omitted-omitted","t":"v. 생략하다, 빠뜨리다","s":"","a":"","sl":[],"al":[]},{"w":"permit","d":42,"m":"1. v. 허락[허용]하다, 용인하다\n2. n. 허가(증)\n※ permitted-permitted","t":"v. 허락[허용]하다, 용인하다\nn. 허가(증)","s":"1. allow, let","a":"1. forbid","sl":["allow","let"],"al":["forbid"]},{"w":"submit","d":42,"m":"1. v. 제출하다\n2. v. (법·권위 등에) 복종[굴복]하다\n※ submitted-submitted","t":"v. 제출하다; (법·권위 등에) 복종[굴복]하다","s":"1. hand in\n2. surrender, yield","a":"","sl":["hand in","surrender","yield"],"al":[]},{"w":"transmit","d":42,"m":"1. v. (신호 등을) 보내다, 전송하다, (정보·질병 등을) 전하다\n2. v. (빛·열·소리 등을) 전도하다, 투과시키다\n※ transmitted-transmitted","t":"v. (신호 등을) 보내다, 전송하다, (정보·질병 등을) 전하다; (빛·열·소리 등을) 전도하다, 투과시키다","s":"","a":"","sl":[],"al":[]},{"w":"mission","d":42,"m":"1. n. 임무, 사명\n2. n. (조직·개인 등의) 목표\n3. n. (정부·종교) 사절(단)","t":"n. 임무, 사명; (조직·개인 등의) 목표; (정부·종교) 사절(단)","s":"","a":"","sl":[],"al":[]},{"w":"commission","d":42,"m":"1. n. 위원회\n2. n. 수수료, 커미션\n3. n. 위임(장)\n4. v. 의뢰하다, 주문하다\n5. v. 위임하다, 권한을 주다","t":"n. 위원회; 수수료, 커미션; 위임(장)\nv. 의뢰하다, 주문하다; 위임하다, 권한을 주다","s":"","a":"","sl":[],"al":[]},{"w":"promise","d":42,"m":"1. n. 약속, 계약\n2. n. 전망, 장래성\n3. v. 약속[계약]하다\n4. v. ~할 가망이 있다","t":"n. 약속, 계약; 전망, 장래성\nv. 약속[계약]하다; ~할 가망이 있다","s":"","a":"","sl":[],"al":[]},{"w":"mess","d":42,"m":"1. n. 더러움, 어수선함, 혼란 (상태)\n2. v. (+up) 어지르다, 더럽히다","t":"n. 더러움, 어수선함, 혼란 (상태)\nv. (+up) 어지르다, 더럽히다","s":"","a":"","sl":[],"al":[]},{"w":"render","d":42,"m":"1. v. …을 ~한 상태로 만들다\n2. v. (도움 등을) 주다, 제공하다\n3. v. (글·그림 등으로) 표현하다, 묘사하다","t":"v. …을 ~한 상태로 만들다; (도움 등을) 주다, 제공하다; (글·그림 등으로) 표현하다, 묘사하다","s":"2. offer, provide","a":"","sl":["offer","provide"],"al":[]},{"w":"surrender","d":42,"m":"1. v. 항복하다\n2. v. 넘겨주다, 양도하다\n3. n. 항복\n4. n. 양도, 포기","t":"v. 항복하다; 넘겨주다, 양도하다\nn. 항복; 양도, 포기","s":"1. yield","a":"","sl":["yield"],"al":[]},{"w":"edit","d":42,"m":"v. (책·잡지·신문·영상 등을) 편집하다, 수정하다","t":"v. (책·잡지·신문·영상 등을) 편집하다, 수정하다","s":"","a":"","sl":[],"al":[]},{"w":"add","d":42,"m":"1. v. (주로 +to) 추가하다, 늘리다; 더하다, 합하다\n2. v. 덧붙여 말하다, 부언하다","t":"v. (주로 +to) 추가하다, 늘리다; 더하다, 합하다; 덧붙여 말하다, 부언하다","s":"","a":"1. subtract","sl":[],"al":["subtract"]},{"w":"rent","d":42,"m":"1. n. 임대[임차]료, 집세, 사용료\n2. v. 임대[임차]하다, 빌려주다, 빌리다","t":"n. 임대[임차]료, 집세, 사용료\nv. 임대[임차]하다, 빌려주다, 빌리다","s":"","a":"","sl":[],"al":[]},{"w":"certain","d":42,"m":"1. a. 확실한, 틀림없는\n2. a. (명사 앞에서) 일정한, 특정한\n3. a. (명사 앞에서) (명시하지 않고) 어떤, 어느","t":"a. 확실한, 틀림없는; (명사 앞에서) 일정한, 특정한; (명사 앞에서) (명시하지 않고) 어떤, 어느","s":"1. sure","a":"1. uncertain","sl":["sure"],"al":["uncertain"]},{"w":"certificate","d":42,"m":"n. 증명서, 이수[수료] 증명서","t":"n. 증명서, 이수[수료] 증명서","s":"","a":"","sl":[],"al":[]},{"w":"spirit","d":42,"m":"1. n. 정신, 마음\n2. n. 영혼, 혼\n3. n. 열정, 사기(士氣), 활기\n4. n. (복수형) 감정, 기분","t":"n. 정신, 마음; 영혼, 혼; 열정, 사기(士氣), 활기; (복수형) 감정, 기분","s":"2. soul\n4. mood","a":"1. material","sl":["soul","mood"],"al":["material"]},{"w":"aspire","d":42,"m":"v. (+to-v) (~하기를) 열망[갈망]하다, 바라다","t":"v. (+to-v) (~하기를) 열망[갈망]하다, 바라다","s":"desire to-v, yearn to-v","a":"","sl":["desire to-v","yearn to-v"],"al":[]},{"w":"inspire","d":42,"m":"1. v. 고무시키다, 격려하다\n2. v. (감정·사상 등을) 불어넣다\n3. v. 영감을 주다","t":"v. 고무시키다, 격려하다; (감정·사상 등을) 불어넣다; 영감을 주다","s":"","a":"","sl":[],"al":[]},{"w":"expire","d":42,"m":"v. (계약·임기 등이) 만기가 되다, 끝나다; 소멸하다","t":"v. (계약·임기 등이) 만기가 되다, 끝나다; 소멸하다","s":"","a":"","sl":[],"al":[]},{"w":"transparent","d":43,"m":"1. a. 투명한, 비치는\n2. a. 명쾌한, 명백한, 이해하기 쉬운","t":"a. 투명한, 비치는; 명쾌한, 명백한, 이해하기 쉬운","s":"","a":"","sl":[],"al":[]},{"w":"apparent","d":43,"m":"1. a. 명백한\n2. a. 외견상의, 겉으로의","t":"a. 명백한; 외견상의, 겉으로의","s":"1. evident, obvious, clear","a":"","sl":["evident","obvious","clear"],"al":[]},{"w":"appear","d":43,"m":"1. v. ~처럼 보이다, ~인 것 같다\n2. v. 나타나다, 출현하다","t":"v. ~처럼 보이다, ~인 것 같다; 나타나다, 출현하다","s":"1. seem to-v","a":"2. disappear","sl":["seem to-v"],"al":["disappear"]},{"w":"sequence","d":43,"m":"1. n. 연속, 잇달아 일어남\n2. n. 순서, 차례","t":"n. 연속, 잇달아 일어남; 순서, 차례","s":"","a":"","sl":[],"al":[]},{"w":"consequence","d":43,"m":"1. n. 결과\n2. n. 영향\n3. n. 중요성","t":"n. 결과; 영향; 중요성","s":"1. result\n2. effect\n3. significance, importance","a":"","sl":["result","effect","significance","importance"],"al":[]},{"w":"subsequent","d":43,"m":"a. 다음의, 그 뒤[후]의, (~에) 이어서 일어나는","t":"a. 다음의, 그 뒤[후]의, (~에) 이어서 일어나는","s":"following","a":"previous, prior","sl":["following"],"al":["previous","prior"]},{"w":"pursue","d":43,"m":"1. v. 추구하다\n2. v. 뒤쫓다, 추적하다","t":"v. 추구하다; 뒤쫓다, 추적하다","s":"2. chase","a":"","sl":["chase"],"al":[]},{"w":"suit","d":43,"m":"1. v. ~에 적합하다, 알맞다, 편리하다\n2. v. ~에게 어울리다\n3. n. 정장, 한 벌의 옷\n4. n. 소송","t":"v. ~에 적합하다, 알맞다, 편리하다; ~에게 어울리다\nn. 정장, 한 벌의 옷; 소송","s":"4. lawsuit","a":"","sl":["lawsuit"],"al":[]},{"w":"execute","d":43,"m":"1. v. 처형[사형]하다\n2. v. 실행[수행]하다, 집행하다","t":"v. 처형[사형]하다; 실행[수행]하다, 집행하다","s":"1. put to death\n2. carry out, implement","a":"","sl":["put to death","carry out","implement"],"al":[]},{"w":"emphasize","d":43,"m":"v. 강조하다, 중요시하다","t":"v. 강조하다, 중요시하다","s":"stress","a":"","sl":["stress"],"al":[]},{"w":"phase","d":43,"m":"1. n. 국면, 양상, (발전의) 단계\n2. v. 단계적으로 실행하다","t":"n. 국면, 양상, (발전의) 단계\nv. 단계적으로 실행하다","s":"","a":"","sl":[],"al":[]},{"w":"phenomenon","d":43,"m":"n. 현상, 사건\n※ 복수형 phenomena","t":"n. 현상, 사건","s":"","a":"","sl":[],"al":[]},{"w":"fancy","d":43,"m":"1. a. 장식적인, 화려한\n2. a. 고급의, 비싼\n3. v. 좋아하다, ~이 마음에 들다","t":"a. 장식적인, 화려한; 고급의, 비싼\nv. 좋아하다, ~이 마음에 들다","s":"","a":"1. plain","sl":[],"al":["plain"]},{"w":"cite","d":43,"m":"1. v. 언급하다\n2. v. (책 등을) 인용하다\n3. v. (법정으로) 소환하다","t":"v. 언급하다; (책 등을) 인용하다; (법정으로) 소환하다","s":"2. quote\n3. summon","a":"","sl":["quote","summon"],"al":[]},{"w":"recite","d":43,"m":"v. 암송하다, 낭독하다","t":"v. 암송하다, 낭독하다","s":"","a":"","sl":[],"al":[]},{"w":"excite","d":43,"m":"v. 흥분시키다, (남을) 자극하다","t":"v. 흥분시키다, (남을) 자극하다","s":"stimulate, arouse, stir up","a":"","sl":["stimulate","arouse","stir up"],"al":[]},{"w":"tailor","d":43,"m":"1. n. 재단사\n2. v. (요구·목적 등에) 맞추다, 맞게 하다","t":"n. 재단사\nv. (요구·목적 등에) 맞추다, 맞게 하다","s":"2. adjust, customize","a":"","sl":["adjust","customize"],"al":[]},{"w":"retail","d":43,"m":"1. n./v. 소매(하다)\n2. a. 소매의 / ad. 소매로","t":"n./v. 소매(하다)\na. 소매의 / ad. 소매로","s":"","a":"wholesale","sl":[],"al":["wholesale"]},{"w":"detail","d":43,"m":"1. n. 세부 사항, 사소한 것[일]\n2. n. 상세 정보\n3. v. (사실·정보 등을) 상술하다","t":"n. 세부 사항, 사소한 것[일]; 상세 정보\nv. (사실·정보 등을) 상술하다","s":"","a":"","sl":[],"al":[]},{"w":"patriot","d":43,"m":"n. 애국자","t":"n. 애국자","s":"","a":"","sl":[],"al":[]},{"w":"patron","d":43,"m":"1. n. 후원자, 보호자\n2. n. 고객, 단골","t":"n. 후원자, 보호자; 고객, 단골","s":"1. sponsor\n2. customer, client","a":"","sl":["sponsor","customer","client"],"al":[]},{"w":"pattern","d":43,"m":"1. n. 양식, 형태, 패턴\n2. n. 도안, 무늬\n3. n. 본보기, 견본","t":"n. 양식, 형태, 패턴; 도안, 무늬; 본보기, 견본","s":"","a":"","sl":[],"al":[]},{"w":"applaud","d":43,"m":"1. v. (공연 등에) 박수갈채하다\n2. v. (결정 등을) 칭찬하다","t":"v. (공연 등에) 박수갈채하다; (결정 등을) 칭찬하다","s":"1. clap\n2. praise","a":"","sl":["clap","praise"],"al":[]},{"w":"explode","d":43,"m":"1. v. 폭발하다, 폭발시키다\n2. v. 폭발적으로 증가하다","t":"v. 폭발하다, 폭발시키다; 폭발적으로 증가하다","s":"1. blow up, blast","a":"","sl":["blow up","blast"],"al":[]},{"w":"compete","d":44,"m":"v. 경쟁하다, 겨루다","t":"v. 경쟁하다, 겨루다","s":"contend, battle","a":"","sl":["contend","battle"],"al":[]},{"w":"competence","d":44,"m":"n. 능력, 역량","t":"n. 능력, 역량","s":"capability, ability","a":"","sl":["capability","ability"],"al":[]},{"w":"petition","d":44,"m":"1. n. 탄원(서), 청원, 간청\n2. v. 탄원하다, 청원하다","t":"n. 탄원(서), 청원, 간청\nv. 탄원하다, 청원하다","s":"","a":"","sl":[],"al":[]},{"w":"appetite","d":44,"m":"1. n. 식욕\n2. n. 욕구, 욕망","t":"n. 식욕; 욕구, 욕망","s":"2. desire","a":"","sl":["desire"],"al":[]},{"w":"repeat","d":44,"m":"1. v. 반복하다\n2. v. 따라 말하다\n3. v. (~에게) 말을 옮기다","t":"v. 반복하다; 따라 말하다; (~에게) 말을 옮기다","s":"","a":"","sl":[],"al":[]},{"w":"debt","d":44,"m":"1. n. 빚, 채무\n2. n. (남에게 진) 신세, 빚진 것","t":"n. 빚, 채무; (남에게 진) 신세, 빚진 것","s":"","a":"","sl":[],"al":[]},{"w":"due","d":44,"m":"1. a. ~하기로 되어 있는\n2. a. 만기가 된\n3. a. ~에 기인하는\n4. a. 적합한\n5. n. 회비","t":"a. ~하기로 되어 있는; 만기가 된; ~에 기인하는; 적합한\nn. 회비","s":"4. proper, suitable","a":"","sl":["proper","suitable"],"al":[]},{"w":"duty","d":44,"m":"1. n. (법적·도덕적인) 의무\n2. n. 직무, 임무\n3. n. 세금","t":"n. (법적·도덕적인) 의무; 직무, 임무; 세금","s":"1. obligation\n2. task, job","a":"","sl":["obligation","task","job"],"al":[]},{"w":"compare","d":44,"m":"1. v. 비교하다, 견주다\n2. v. 비유하다","t":"v. 비교하다, 견주다; 비유하다","s":"","a":"","sl":[],"al":[]},{"w":"peer","d":44,"m":"1. n. (나이·능력·신분 등이) 동등한 사람, 동료\n2. v. 응시하다, 자세히 들여다보다","t":"n. (나이·능력·신분 등이) 동등한 사람, 동료\nv. 응시하다, 자세히 들여다보다","s":"2. gaze","a":"","sl":["gaze"],"al":[]},{"w":"pair","d":44,"m":"1. n. (두 개가 하나를 이루는) 한 쌍; 한 개\n2. v. 짝을 짓다, 한 쌍이 되다","t":"n. (두 개가 하나를 이루는) 한 쌍; 한 개\nv. 짝을 짓다, 한 쌍이 되다","s":"","a":"","sl":[],"al":[]},{"w":"measure","d":44,"m":"1. n. 조치, 대책\n2. n. 척도, 기준\n3. n. (많은) 양, 정도\n4. v. 재다, 측정하다\n5. v. 판단하다, 평가하다","t":"n. 조치, 대책; 척도, 기준; (많은) 양, 정도\nv. 재다, 측정하다; 판단하다, 평가하다","s":"1. action\n5. assess","a":"","sl":["action","assess"],"al":[]},{"w":"dimension","d":44,"m":"1. n. 치수, 크기\n2. n. 특성, 특질, 면\n3. n. 차원","t":"n. 치수, 크기; 특성, 특질, 면; 차원","s":"1. measurement\n2. aspect","a":"","sl":["measurement","aspect"],"al":[]},{"w":"immense","d":44,"m":"a. 거대한, 매우 큰","t":"a. 거대한, 매우 큰","s":"huge, tremendous, enormous","a":"","sl":["huge","tremendous","enormous"],"al":[]},{"w":"audience","d":44,"m":"n. 청중, 관객, 시청자, 청취자","t":"n. 청중, 관객, 시청자, 청취자","s":"viewer, spectator","a":"","sl":["viewer","spectator"],"al":[]},{"w":"obey","d":44,"m":"v. (~에) 복종하다, 따르다","t":"v. (~에) 복종하다, 따르다","s":"submit to","a":"disobey","sl":["submit to"],"al":["disobey"]},{"w":"precious","d":44,"m":"1. a. 귀중한, 소중한\n2. a. 값비싼","t":"a. 귀중한, 소중한; 값비싼","s":"1. valuable\n2. costly","a":"","sl":["valuable","costly"],"al":[]},{"w":"appreciate","d":44,"m":"1. v. 이해하다, 깨닫다\n2. v. 고맙게 여기다\n3. v. 감상하다\n4. v. 인정하다","t":"v. 이해하다, 깨닫다; 고맙게 여기다; 감상하다; 인정하다","s":"1. realize","a":"","sl":["realize"],"al":[]},{"w":"praise","d":44,"m":"1. v. 칭찬하다, 찬양하다\n2. n. 칭찬","t":"v. 칭찬하다, 찬양하다\nn. 칭찬","s":"","a":"1. criticize","sl":[],"al":["criticize"]},{"w":"priceless","d":44,"m":"a. 매우 귀중한, (너무 귀하여) 값을 매길 수 없는\n※ '가치 없는'이 아님 (invaluable도 같음)","t":"a. 매우 귀중한, (너무 귀하여) 값을 매길 수 없는","s":"invaluable","a":"","sl":["invaluable"],"al":[]},{"w":"survive","d":44,"m":"1. v. 살아남다, 생존하다\n2. v. 극복하다\n3. v. ~보다 오래 살다","t":"v. 살아남다, 생존하다; 극복하다; ~보다 오래 살다","s":"","a":"","sl":[],"al":[]},{"w":"vivid","d":44,"m":"a. (기억·묘사·색상 등이) 생생한, 선명한","t":"a. (기억·묘사·색상 등이) 생생한, 선명한","s":"","a":"vague","sl":[],"al":["vague"]},{"w":"vital","d":44,"m":"1. a. 매우 중요한, 필수적인\n2. a. 생명 유지에 필요한\n3. a. 활기찬","t":"a. 매우 중요한, 필수적인; 생명 유지에 필요한; 활기찬","s":"1. crucial, essential","a":"","sl":["crucial","essential"],"al":[]},{"w":"avenge","d":44,"m":"v. (주로 피해자를 대신해) 복수하다, 원수를 갚다","t":"v. (주로 피해자를 대신해) 복수하다, 원수를 갚다","s":"","a":"","sl":[],"al":[]},{"w":"revenge","d":44,"m":"n./v. (주로 피해자 자신이) 복수(하다), 원한(을 갚다)","t":"n./v. (주로 피해자 자신이) 복수(하다), 원한(을 갚다)","s":"vengeance","a":"","sl":["vengeance"],"al":[]},{"w":"gesture","d":49,"m":"1. n. 몸짓, 제스처\n2. n. (감정·의사 등의) 표현, 표시\n3. v. 몸짓[손짓]을 하다","t":"n. 몸짓, 제스처; (감정·의사 등의) 표현, 표시\nv. 몸짓[손짓]을 하다","s":"","a":"","sl":[],"al":[]},{"w":"digest","d":49,"m":"1. v. 소화하다; 소화되다\n2. v. 이해하다\n3. n. 요약, 개요","t":"v. 소화하다; 소화되다; 이해하다\nn. 요약, 개요","s":"3. summary","a":"","sl":["summary"],"al":[]},{"w":"register","d":49,"m":"1. v. 등록하다, 이름을 적다\n2. v. 나타내다, 기록하다\n3. n. 기록(부), 등록","t":"v. 등록하다, 이름을 적다; 나타내다, 기록하다\nn. 기록(부), 등록","s":"1. sign up, enroll, enlist","a":"","sl":["sign up","enroll","enlist"],"al":[]},{"w":"probable","d":49,"m":"a. 있을 법한, 그럴듯한","t":"a. 있을 법한, 그럴듯한","s":"likely","a":"improbable","sl":["likely"],"al":["improbable"]},{"w":"probe","d":49,"m":"1. v. 엄밀히 조사하다, (진상 등을) 규명하다\n2. n. (철저한) 조사","t":"v. 엄밀히 조사하다, (진상 등을) 규명하다\nn. (철저한) 조사","s":"1. investigate","a":"","sl":["investigate"],"al":[]},{"w":"prove","d":49,"m":"1. v. 증명하다, 입증하다\n2. v. ~로 판명되다","t":"v. 증명하다, 입증하다; ~로 판명되다","s":"1. verify\n2. turn out","a":"1. disprove","sl":["verify","turn out"],"al":["disprove"]},{"w":"approve","d":49,"m":"1. v. 찬성하다, 승낙하다\n2. v. (공식적으로) 허가하다, 승인하다","t":"v. 찬성하다, 승낙하다; (공식적으로) 허가하다, 승인하다","s":"2. authorize","a":"1. disapprove of","sl":["authorize"],"al":["disapprove of"]},{"w":"urban","d":49,"m":"a. 도시의","t":"a. 도시의","s":"","a":"rural","sl":[],"al":["rural"]},{"w":"suburb","d":49,"m":"n. 교외, 도시 주변의 주택지","t":"n. 교외, 도시 주변의 주택지","s":"outskirts","a":"","sl":["outskirts"],"al":[]},{"w":"thesis","d":49,"m":"1. n. 논문\n2. n. 주장, 논제","t":"n. 논문; 주장, 논제","s":"","a":"","sl":[],"al":[]},{"w":"hypothesis","d":49,"m":"1. n. 가설\n2. n. 가정, 추측","t":"n. 가설; 가정, 추측","s":"1. theory\n2. speculation, assumption","a":"","sl":["theory","speculation","assumption"],"al":[]},{"w":"theme","d":49,"m":"n. 주제, 테마","t":"n. 주제, 테마","s":"","a":"","sl":[],"al":[]},{"w":"attach","d":49,"m":"1. v. 붙이다\n2. v. 첨부하다\n3. v. 소속시키다","t":"v. 붙이다; 첨부하다; 소속시키다","s":"add","a":"detach","sl":["add"],"al":["detach"]},{"w":"attack","d":49,"m":"1. n. 공격\n2. n. (갑작스런) 발병\n3. v. 공격하다\n4. v. (갑자기) 발병하다","t":"n. 공격; (갑작스런) 발병\nv. 공격하다; (갑자기) 발병하다","s":"4. break out","a":"1. defense\n3. defend","sl":["break out"],"al":["defense","defend"]},{"w":"stake","d":49,"m":"1. n. (회사에 투자한) 돈, 지분\n2. n. 내기(돈)\n3. n. 말뚝","t":"n. (회사에 투자한) 돈, 지분; 내기(돈); 말뚝","s":"","a":"","sl":[],"al":[]},{"w":"estimate","d":49,"m":"1. v. (가치·비용 등을) 평가하다, 추정하다, 견적하다\n2. n. 평가, 추정; 견적(서)","t":"v. (가치·비용 등을) 평가하다, 추정하다, 견적하다\nn. 평가, 추정; 견적(서)","s":"","a":"","sl":[],"al":[]},{"w":"overestimate","d":49,"m":"n./v. 과대평가(하다)","t":"n./v. 과대평가(하다)","s":"","a":"","sl":[],"al":[]},{"w":"esteem","d":49,"m":"1. v. 존경하다, 존중하다\n2. n. 존경, 경의","t":"v. 존경하다, 존중하다\nn. 존경, 경의","s":"respect","a":"disrespect, disregard","sl":["respect"],"al":["disrespect","disregard"]},{"w":"circulate","d":49,"m":"1. v. 돌다, 순환하다\n2. v. 퍼지다\n3. v. 유통[유포]하다, 배포하다","t":"v. 돌다, 순환하다; 퍼지다; 유통[유포]하다, 배포하다","s":"","a":"","sl":[],"al":[]},{"w":"circumstance","d":49,"m":"1. n. 주위 사정, 상황\n2. n. (경제적·물질적) 환경, 처지","t":"n. 주위 사정, 상황; (경제적·물질적) 환경, 처지","s":"","a":"","sl":[],"al":[]},{"w":"circuit","d":49,"m":"1. n. 순회 (여행)\n2. n. 주위, 둘레\n3. n. 회로","t":"n. 순회 (여행); 주위, 둘레; 회로","s":"","a":"","sl":[],"al":[]},{"w":"disturb","d":49,"m":"1. v. 방해하다\n2. v. (평화·질서·상태를) 깨뜨리다, 어지럽히다","t":"v. 방해하다; (평화·질서·상태를) 깨뜨리다, 어지럽히다","s":"1. bother, interrupt","a":"","sl":["bother","interrupt"],"al":[]},{"w":"trouble","d":49,"m":"1. n. 문제, 어려움, 곤란, 근심\n2. v. 괴롭히다, 걱정시키다; 성가시게 하다","t":"n. 문제, 어려움, 곤란, 근심\nv. 괴롭히다, 걱정시키다; 성가시게 하다","s":"2. bother","a":"","sl":["bother"],"al":[]},{"w":"civil","d":50,"m":"1. a. 시민의, 민간인의\n2. a. 민사의","t":"a. 시민의, 민간인의; 민사의","s":"","a":"2. criminal","sl":[],"al":["criminal"]},{"w":"civilize","d":50,"m":"v. 문명화하다","t":"v. 문명화하다","s":"","a":"","sl":[],"al":[]},{"w":"citizen","d":50,"m":"1. n. 시민\n2. n. 국민","t":"n. 시민; 국민","s":"","a":"","sl":[],"al":[]},{"w":"donate","d":50,"m":"v. (학교·자선 단체·병원 등에) 기부하다, 기증하다","t":"v. (학교·자선 단체·병원 등에) 기부하다, 기증하다","s":"contribute","a":"","sl":["contribute"],"al":[]},{"w":"anecdote","d":50,"m":"n. 일화","t":"n. 일화","s":"","a":"","sl":[],"al":[]},{"w":"dose","d":50,"m":"1. n. (약의 1회분) 복용량, 투여량\n2. v. ~에게 (약물 등을) 투여하다","t":"n. (약의 1회분) 복용량, 투여량\nv. ~에게 (약물 등을) 투여하다","s":"1. dosage","a":"","sl":["dosage"],"al":[]},{"w":"liberal","d":50,"m":"1. a. 관대한, 개방적인\n2. a. 진보주의의\n3. a. 인색하지 않은","t":"a. 관대한, 개방적인; 진보주의의; 인색하지 않은","s":"generous","a":"2. conservative","sl":["generous"],"al":["conservative"]},{"w":"liberate","d":50,"m":"v. 자유롭게 하다, 해방[석방]하다","t":"v. 자유롭게 하다, 해방[석방]하다","s":"set free, release","a":"","sl":["set free","release"],"al":[]},{"w":"deliver","d":50,"m":"1. v. 배달하다, 전하다\n2. v. 강연하다\n3. v. 분만하다\n4. v. 이행하다","t":"v. 배달하다, 전하다; 강연하다; 분만하다; 이행하다","s":"","a":"","sl":[],"al":[]},{"w":"anniversary","d":50,"m":"n. (해마다 있는) 기념일","t":"n. (해마다 있는) 기념일","s":"","a":"","sl":[],"al":[]},{"w":"annual","d":50,"m":"1. a. 해마다의, 연례의\n2. a. 일 년(간)의","t":"a. 해마다의, 연례의; 일 년(간)의","s":"","a":"","sl":[],"al":[]},{"w":"electric","d":50,"m":"a. 전기의, 전기로 작동하는, 전기를 띤[일으키는]","t":"a. 전기의, 전기로 작동하는, 전기를 띤[일으키는]","s":"","a":"","sl":[],"al":[]},{"w":"electronic","d":50,"m":"1. a. 전자의\n2. a. 전자 공학의","t":"a. 전자의; 전자 공학의","s":"","a":"","sl":[],"al":[]},{"w":"origin","d":50,"m":"1. n. 기원, 유래\n2. n. 출신","t":"n. 기원, 유래; 출신","s":"","a":"","sl":[],"al":[]},{"w":"orient","d":50,"m":"1. v. (일정 방향으로) 향하게 하다\n2. v. 적응시키다","t":"v. (일정 방향으로) 향하게 하다; 적응시키다","s":"","a":"","sl":[],"al":[]},{"w":"conscious","d":50,"m":"1. a. ~을 의식하고 있는, 알고 있는\n2. a. 깨어있는\n3. a. 의식적인","t":"a. ~을 의식하고 있는, 알고 있는; 깨어있는; 의식적인","s":"1. aware","a":"unconscious","sl":["aware"],"al":["unconscious"]},{"w":"subconscious","d":50,"m":"n./a. 잠재의식(의)","t":"n./a. 잠재의식(의)","s":"","a":"","sl":[],"al":[]},{"w":"conscience","d":50,"m":"n. 양심, 도덕심","t":"n. 양심, 도덕심","s":"","a":"","sl":[],"al":[]},{"w":"merge","d":50,"m":"v. 결합하다, 합병하다, 융합하다","t":"v. 결합하다, 합병하다, 융합하다","s":"","a":"","sl":[],"al":[]},{"w":"emerge","d":50,"m":"1. v. (모습이) 드러나다\n2. v. (사실이) 알려지다, 부각되다","t":"v. (모습이) 드러나다; (사실이) 알려지다, 부각되다","s":"","a":"","sl":[],"al":[]},{"w":"submerge","d":50,"m":"1. v. 잠수하다, 잠기다\n2. v. 잠그다\n3. v. 깊이 감추다","t":"v. 잠수하다, 잠기다; 잠그다; 깊이 감추다","s":"","a":"","sl":[],"al":[]},{"w":"assure","d":50,"m":"1. v. 보장하다, 장담하다\n2. v. ~을 확실하게 하다","t":"v. 보장하다, 장담하다; ~을 확실하게 하다","s":"1. guarantee\n2. ensure","a":"","sl":["guarantee","ensure"],"al":[]},{"w":"reassure","d":50,"m":"v. 안심시키다","t":"v. 안심시키다","s":"","a":"","sl":[],"al":[]},{"w":"insure","d":50,"m":"v. 보험에 들다[가입하다]","t":"v. 보험에 들다[가입하다]","s":"","a":"","sl":[],"al":[]},{"w":"intrude","d":51,"m":"1. v. 방해하다, 참견하다\n2. v. 침입하다, 침범하다","t":"v. 방해하다, 참견하다; 침입하다, 침범하다","s":"1. interrupt\n2. invade, break into","a":"","sl":["interrupt","invade","break into"],"al":[],"r":"trud","e":"Please don't ___ on our private conversation.","k":"우리의 사적인 대화에 끼어들지 마세요.","f":"intrude"},{"w":"thrust","d":51,"m":"1. v. 세게 밀다; (칼 등으로) 찌르다\n2. n. (세게) 밀침, 찌르기\n3. n. 요점, 취지","t":"v. 세게 밀다; (칼 등으로) 찌르다\nn. (세게) 밀침, 찌르기; 요점, 취지","s":"","a":"","sl":[],"al":[],"r":"trud","e":"He ___ his hands into his pockets and walked away.","k":"그는 주머니에 손을 푹 찔러 넣고 걸어가 버렸다.","f":"thrust"},{"w":"threat","d":51,"m":"n. 위협, 협박","t":"n. 위협, 협박","s":"menace","a":"","sl":["menace"],"al":[],"r":"trud","e":"Climate change is a serious ___ to many wild animals.","k":"기후 변화는 많은 야생 동물에게 심각한 위협이다.","f":"threat"},{"w":"graphic","d":51,"m":"1. a. 생생한, 사실적인\n2. a. 그림의, 도표의, 그래픽의","t":"a. 생생한, 사실적인; 그림의, 도표의, 그래픽의","s":"1. vivid","a":"1. vague","sl":["vivid"],"al":["vague"],"r":"graph","e":"The movie shows a very ___ battle scene, so young children shouldn't watch it.","k":"그 영화는 매우 생생한 전투 장면을 보여 주어서 어린아이들은 보면 안 된다.","f":"graphic"},{"w":"photograph","d":51,"m":"1. n. 사진\n2. v. 사진을 찍다","t":"n. 사진\nv. 사진을 찍다","s":"1. photo, picture","a":"","sl":["photo","picture"],"al":[],"r":"graph","e":"We ___ the sunset from the top of the hill.","k":"우리는 언덕 꼭대기에서 일몰 사진을 찍었다.","f":"photographed"},{"w":"section","d":51,"m":"1. n. 부분, 부문, 구획\n2. n. (도시 등의) 구역, 지역\n3. n. 절개\n4. v. 구분[구획/분할]하다, 나누다","t":"n. 부분, 부문, 구획; (도시 등의) 구역, 지역; 절개\nv. 구분[구획/분할]하다, 나누다","s":"","a":"","sl":[],"al":[],"r":"sect","e":"You can find comic books in the children's ___ of the library.","k":"만화책은 도서관의 어린이 구역에서 찾을 수 있다.","f":"section"},{"w":"intersection","d":51,"m":"1. n. 교차로, 교차 지점\n2. n. 교차, 가로지름","t":"n. 교차로, 교차 지점; 교차, 가로지름","s":"","a":"","sl":[],"al":[],"r":"sect","e":"Turn left at the next ___, and you will see the school.","k":"다음 교차로에서 왼쪽으로 돌면 학교가 보일 거예요.","f":"intersection"},{"w":"sector","d":51,"m":"1. n. (사회·경제 등의) 부문, 분야\n2. n. (군대의) 지구\n3. n. 부채꼴","t":"n. (사회·경제 등의) 부문, 분야; (군대의) 지구; 부채꼴","s":"","a":"","sl":[],"al":[],"r":"sect","e":"Many young people want to work in the technology ___.","k":"많은 젊은이들이 기술 분야에서 일하고 싶어 한다.","f":"sector"},{"w":"segment","d":51,"m":"1. n. (나누어진) 부분, 구획\n2. n. (과일의) 한 조각","t":"n. (나누어진) 부분, 구획; (과일의) 한 조각","s":"","a":"","sl":[],"al":[],"r":"sect","e":"She cut the orange into eight ___.","k":"그녀는 오렌지를 여덟 조각으로 잘랐다.","f":"segments"},{"w":"heredity","d":51,"m":"n. 유전","t":"n. 유전","s":"","a":"","sl":[],"al":[],"r":"hered","e":"Eye color is mainly decided by ___.","k":"눈 색깔은 주로 유전에 의해 결정된다.","f":"heredity"},{"w":"heritage","d":51,"m":"n. (가치·언어·유적 등의) 전통문화, 유산","t":"n. (가치·언어·유적 등의) 전통문화, 유산","s":"","a":"","sl":[],"al":[],"r":"hered","e":"The old palace is an important part of Korea's cultural ___.","k":"그 오래된 궁궐은 한국 문화유산의 중요한 일부이다.","f":"heritage"},{"w":"inherit","d":51,"m":"1. v. 물려받다, 상속하다\n2. v. 유전되다","t":"v. 물려받다, 상속하다; 유전되다","s":"","a":"","sl":[],"al":[],"r":"hered","e":"She ___ her grandmother's beautiful singing voice.","k":"그녀는 할머니의 아름다운 노래 목소리를 물려받았다.","f":"inherited"},{"w":"heir","d":51,"m":"n. (재산·지위 등의) 상속인, 후계자\n※ h는 묵음 [ɛər]","t":"n. (재산·지위 등의) 상속인, 후계자","s":"","a":"","sl":[],"al":[],"r":"hered","e":"The young prince is the ___ to the throne.","k":"그 어린 왕자가 왕위 계승자이다.","f":"heir"},{"w":"humanity","d":51,"m":"n. 인류(애), 인간","t":"n. 인류(애), 인간","s":"","a":"","sl":[],"al":[],"r":"hum","e":"The scientist's discovery was a great gift to ___.","k":"그 과학자의 발견은 인류에게 큰 선물이었다.","f":"humanity"},{"w":"humble","d":51,"m":"1. a. 겸손한\n2. a. 소박한\n3. a. 낮은, 비천한; 하찮은\n4. v. 겸손하게 만들다","t":"a. 겸손한; 소박한; 낮은, 비천한; 하찮은\nv. 겸손하게 만들다","s":"1. modest","a":"1. arrogant","sl":["modest"],"al":["arrogant"],"r":"hum","e":"Even after winning first prize, he stayed ___.","k":"1등을 하고 나서도 그는 겸손했다.","f":"humble"},{"w":"humility","d":51,"m":"n. 겸손","t":"n. 겸손","s":"modesty","a":"arrogance","sl":["modesty"],"al":["arrogance"],"r":"hum","e":"A good leader listens to others with ___.","k":"좋은 리더는 겸손한 태도로 다른 사람의 말을 듣는다.","f":"humility"},{"w":"humiliate","d":51,"m":"v. 굴욕감을 주다","t":"v. 굴욕감을 주다","s":"embarrass","a":"","sl":["embarrass"],"al":[],"r":"hum","e":"The coach never tried to ___ players in front of the team.","k":"그 코치는 팀원들 앞에서 선수에게 굴욕감을 주려 한 적이 없다.","f":"humiliate"},{"w":"nutrition","d":51,"m":"n. 영양분 (섭취)","t":"n. 영양분 (섭취)","s":"","a":"","sl":[],"al":[],"r":"nutri","e":"Good ___ is important for growing children.","k":"성장기 아이들에게는 좋은 영양 섭취가 중요하다.","f":"nutrition"},{"w":"nourish","d":51,"m":"1. v. 영양분을 주다\n2. v. (감정·생각 등을) 육성하다, 조성하다","t":"v. 영양분을 주다; (감정·생각 등을) 육성하다, 조성하다","s":"","a":"","sl":[],"al":[],"r":"nutri","e":"Milk and eggs ___ the body with protein.","k":"우유와 달걀은 몸에 단백질 영양분을 공급한다.","f":"nourish"},{"w":"nurse","d":51,"m":"1. n. 간호사\n2. n. 유모\n3. v. 간호하다, 돌보다","t":"n. 간호사; 유모\nv. 간호하다, 돌보다","s":"2. nanny","a":"","sl":["nanny"],"al":[],"r":"nutri","e":"She stayed home to ___ her sick puppy.","k":"그녀는 아픈 강아지를 돌보려고 집에 있었다.","f":"nurse"},{"w":"nurture","d":51,"m":"1. n. 양육, 양성\n2. n. 영양분, (영양분이 든) 음식\n3. v. 키우다, 양육하다; 육성[양성]하다\n4. v. (계획 등을) 품다","t":"n. 양육, 양성; 영양분, (영양분이 든) 음식\nv. 키우다, 양육하다; 육성[양성]하다; (계획 등을) 품다","s":"","a":"","sl":[],"al":[],"r":"nutri","e":"She was ___ by her grandparents in the countryside.","k":"그녀는 시골에서 조부모님 손에 길러졌다.","f":"nurtured"},{"w":"grab","d":51,"m":"1. v. 붙잡다, 움켜쥐다, 잡아채려고 하다\n2. n. 움켜쥐기, 잡아채기","t":"v. 붙잡다, 움켜쥐다, 잡아채려고 하다\nn. 움켜쥐기, 잡아채기","s":"","a":"","sl":[],"al":[],"r":"gra","e":"He ___ his bag and ran to catch the bus.","k":"그는 가방을 움켜쥐고 버스를 잡으려고 달려갔다.","f":"grabbed"},{"w":"grasp","d":51,"m":"1. v. 꽉 잡다, 움켜쥐다\n2. v. 완전히 이해하다, 파악하다\n3. n. 꽉 쥐기[움켜잡기]\n4. n. 이해, 파악","t":"v. 꽉 잡다, 움켜쥐다; 완전히 이해하다, 파악하다\nn. 꽉 쥐기[움켜잡기]; 이해, 파악","s":"1. grip","a":"","sl":["grip"],"al":[],"r":"gra","e":"It took me a while to ___ the main idea of the poem.","k":"그 시의 요지를 파악하는 데 시간이 좀 걸렸다.","f":"grasp"},{"w":"grip","d":51,"m":"1. n. 꽉 잡음, 움켜잡는 방식\n2. n. 통제권\n3. v. 꽉 잡다, 움켜잡다\n4. v. 사로잡다","t":"n. 꽉 잡음, 움켜잡는 방식; 통제권\nv. 꽉 잡다, 움켜잡다; 사로잡다","s":"1. grasp","a":"","sl":["grasp"],"al":[],"r":"gra","e":"The story ___ me from the very first page.","k":"그 이야기는 첫 페이지부터 나를 사로잡았다.","f":"gripped"},{"w":"lecture","d":52,"m":"1. n./v. 강의[강연](하다)\n2. n./v. 훈계(하다)","t":"n./v. 강의[강연](하다); 훈계(하다)","s":"","a":"","sl":[],"al":[],"r":"lect","e":"The professor gave a ___ on ancient history.","k":"그 교수는 고대 역사에 대해 강의했다.","f":"lecture"},{"w":"legend","d":52,"m":"1. n. 전설\n2. n. 전설적인 인물\n3. n. 범례, 기호 일람표","t":"n. 전설; 전설적인 인물; 범례, 기호 일람표","s":"","a":"","sl":[],"al":[],"r":"lect","e":"According to ___, a dragon once lived in this lake.","k":"전설에 따르면 옛날에 이 호수에 용이 살았다고 한다.","f":"legend"},{"w":"descend","d":52,"m":"1. v. 내려가다\n2. v. 내려앉다\n3. v. 유래하다\n4. v. (~로) 전락하다","t":"v. 내려가다; 내려앉다; 유래하다; (~로) 전락하다","s":"","a":"1. ascend","sl":[],"al":["ascend"],"r":"scend","e":"The plane began to ___ toward the airport.","k":"비행기가 공항을 향해 내려가기 시작했다.","f":"descend"},{"w":"scale","d":52,"m":"1. n. 규모, 정도\n2. n. 계급, 등급\n3. n. 축척, 비율\n4. n. 저울, 천칭","t":"n. 규모, 정도; 계급, 등급; 축척, 비율; 저울, 천칭","s":"","a":"","sl":[],"al":[],"r":"scend","e":"The ___ of the project was much bigger than we expected.","k":"그 프로젝트의 규모는 우리가 예상한 것보다 훨씬 컸다.","f":"scale"},{"w":"escalate","d":52,"m":"1. v. 악화되다[악화시키다]\n2. v. 상승하다[상승시키다]","t":"v. 악화되다[악화시키다]; 상승하다[상승시키다]","s":"","a":"","sl":[],"al":[],"r":"scend","e":"The small argument quickly ___ into a big fight.","k":"작은 말다툼이 순식간에 큰 싸움으로 악화되었다.","f":"escalated"},{"w":"literal","d":52,"m":"1. a. (의미 등이) 글자 그대로의\n2. a. 원문에 충실한","t":"a. (의미 등이) 글자 그대로의; 원문에 충실한","s":"","a":"","sl":[],"al":[],"r":"liter","e":"The ___ meaning of \"break a leg\" is very different from what it really means.","k":"'break a leg'의 글자 그대로의 의미는 실제 뜻과 매우 다르다.","f":"literal"},{"w":"literate","d":52,"m":"a. 읽고 쓸 줄 아는","t":"a. 읽고 쓸 줄 아는","s":"","a":"illiterate","sl":[],"al":["illiterate"],"r":"liter","e":"Only half of the adults in the village were ___ at that time.","k":"그 당시 마을 어른들 중 절반만 읽고 쓸 줄 알았다.","f":"literate"},{"w":"literature","d":52,"m":"1. n. 문학\n2. n. 문헌","t":"n. 문학; 문헌","s":"","a":"","sl":[],"al":[],"r":"liter","e":"She studied English ___ at university.","k":"그녀는 대학에서 영문학을 공부했다.","f":"literature"},{"w":"vow","d":52,"m":"n./v. 맹세(하다)","t":"n./v. 맹세(하다)","s":"","a":"","sl":[],"al":[],"r":"vot","e":"They ___ to protect the forest together.","k":"그들은 함께 숲을 지키기로 맹세했다.","f":"vowed"},{"w":"vote","d":52,"m":"1. n. 투표; 표\n2. n. 투표권\n3. n. 투표수, 득표수\n4. v. 투표하다\n5. v. 의결하다","t":"n. 투표; 표; 투표권; 투표수, 득표수\nv. 투표하다; 의결하다","s":"","a":"","sl":[],"al":[],"r":"vot","e":"Students will ___ for their class president tomorrow.","k":"학생들은 내일 반장 선거에서 투표할 것이다.","f":"vote"},{"w":"devote","d":52,"m":"1. v. 헌신하다, (돈·시간·노력 등을) 바치다\n2. v. 전념하다","t":"v. 헌신하다, (돈·시간·노력 등을) 바치다; 전념하다","s":"dedicate","a":"","sl":["dedicate"],"al":[],"r":"vot","e":"He ___ his whole life to helping the poor.","k":"그는 가난한 사람들을 돕는 데 평생을 바쳤다.","f":"devoted"},{"w":"bandage","d":52,"m":"n./v. 붕대(를 감다)","t":"n./v. 붕대(를 감다)","s":"","a":"","sl":[],"al":[],"r":"band","e":"The nurse put a ___ on my injured knee.","k":"간호사가 다친 내 무릎에 붕대를 감아 주었다.","f":"bandage"},{"w":"bond","d":52,"m":"1. n. 결속, 유대\n2. n. 채권\n3. n. 접착제, 본드\n4. n. 굴레, 속박\n5. v. 유대를 맺다; 접착시키다","t":"n. 결속, 유대; 채권; 접착제, 본드; 굴레, 속박\nv. 유대를 맺다; 접착시키다","s":"","a":"","sl":[],"al":[],"r":"band","e":"The two sisters share a strong ___.","k":"두 자매는 강한 유대감으로 이어져 있다.","f":"bond"},{"w":"bundle","d":52,"m":"n. 다발, 꾸러미","t":"n. 다발, 꾸러미","s":"bunch","a":"","sl":["bunch"],"al":[],"r":"band","e":"She found a ___ of old letters tied with a ribbon.","k":"그녀는 리본으로 묶인 오래된 편지 한 다발을 발견했다.","f":"bundle"},{"w":"bind","d":52,"m":"1. v. 묶다\n2. v. 결속시키다\n3. v. 속박[제한]하다\n4. v. 제본하다\n※ bound-bound","t":"v. 묶다; 결속시키다; 속박[제한]하다; 제본하다","s":"1. tie, fasten\n2. unite","a":"","sl":["tie","fasten","unite"],"al":[],"r":"band","e":"Please ___ the newspapers together with string before you recycle them.","k":"재활용하기 전에 신문을 끈으로 함께 묶어 주세요.","f":"bind"},{"w":"sacred","d":52,"m":"1. a. 신성한\n2. a. 종교적인","t":"a. 신성한; 종교적인","s":"holy","a":"","sl":["holy"],"al":[],"r":"sacr","e":"This mountain is ___ to the people who live nearby.","k":"이 산은 근처에 사는 사람들에게 신성한 곳이다.","f":"sacred"},{"w":"sacrifice","d":52,"m":"1. n./v. 희생(하다)\n2. n./v. 제물(로 바치다)","t":"n./v. 희생(하다); 제물(로 바치다)","s":"","a":"","sl":[],"al":[],"r":"sacr","e":"Her parents made many ___ to send her to a good school.","k":"그녀의 부모님은 그녀를 좋은 학교에 보내려고 많은 희생을 했다.","f":"sacrifices"},{"w":"saint","d":52,"m":"n. 성인(聖人), 성자","t":"n. 성인(聖人), 성자","s":"","a":"","sl":[],"al":[],"r":"sacr","e":"People called the kind doctor a living ___.","k":"사람들은 그 친절한 의사를 살아 있는 성자라고 불렀다.","f":"saint"},{"w":"private","d":52,"m":"1. a. 개인적인, 사적인, 사유의\n2. a. 비밀의","t":"a. 개인적인, 사적인, 사유의; 비밀의","s":"","a":"1. public","sl":[],"al":["public"],"r":"priv","e":"Please don't read my diary. It's ___.","k":"내 일기장 읽지 마. 그건 사적인 거야.","f":"private"},{"w":"deprive","d":52,"m":"v. 빼앗다, 박탈하다\n※ deprive A of B: A에게서 B를 빼앗다","t":"v. 빼앗다, 박탈하다","s":"","a":"","sl":[],"al":[],"r":"priv","e":"Too much screen time can ___ children of sleep.","k":"화면을 너무 오래 보면 아이들의 잠을 빼앗을 수 있다.","f":"deprive"},{"w":"charity","d":52,"m":"1. n. 자선\n2. n. 자선 단체\n3. n. 관대함","t":"n. 자선; 자선 단체; 관대함","s":"","a":"","sl":[],"al":[],"r":"char","e":"All the money from the bake sale will go to ___.","k":"빵 바자회에서 번 돈은 모두 자선 단체에 기부된다.","f":"charity"},{"w":"cherish","d":52,"m":"v. 소중히 여기다(기르다), 아끼다","t":"v. 소중히 여기다(기르다), 아끼다","s":"","a":"","sl":[],"al":[],"r":"char","e":"I will always ___ the memories of our trip.","k":"나는 우리 여행의 추억을 언제나 소중히 간직할 것이다.","f":"cherish"},{"w":"abundant","d":52,"m":"a. 풍부한, 많은","t":"a. 풍부한, 많은","s":"plentiful, rich","a":"scarce","sl":["plentiful","rich"],"al":["scarce"],"r":"und","e":"Fresh water is ___ in this region.","k":"이 지역에는 깨끗한 물이 풍부하다.","f":"abundant"},{"w":"surround","d":52,"m":"v. 둘러싸다, 에워싸다, 포위하다","t":"v. 둘러싸다, 에워싸다, 포위하다","s":"enclose","a":"","sl":["enclose"],"al":[],"r":"und","e":"The house is ___ by tall trees.","k":"그 집은 키 큰 나무들로 둘러싸여 있다.","f":"surrounded"}];
+const DAYS = [41, 42, 43, 44, 49, 50, 51, 52];
+const KEY = 'voca-day-review';
+const C = '①②③④⑤';
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const canSpeak = 'speechSynthesis' in window;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hint = n => C.slice(0, n).split('').join(' ');
+const byW = Object.fromEntries(WORDS.map(w => [w.w, w]));
+
+const HASEX = WORDS.some(w => w.e);
+let S = { srs: {}, tab: 'today', days: new Set(DAYS), wrong: {}, dir: 'mw', mix: true, qn: 0, card: null, quiz: null, q: '', clearArm: false, ex: null, exMode: 'choice', exN: 0, veil: false };
+
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.wrong) S.wrong = v.wrong; if (v.srs) S.srs = v.srs; } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ wrong: S.wrong, srs: S.srs })); } catch (e) {} }
+function speak(t) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
+const spkBtn = w => canSpeak ? `<button class="spk" type="button" data-say="${esc(w)}" aria-label="${esc(w)} 듣기">${SPK}</button>` : '';
+
+const norm = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\.$/, '').replace(/\s+/g, ' ').trim();
+function variants(t) {
+  const out = new Set();
+  const base = norm(t);
+  for (const v of [base, base.replace(/[()]/g, ''), base.replace(/\s*\([^)]*\)/g, '')]) {
+    for (const x of [v, v.replace(/to-v/g, 'to v'), v.replace(/to-v/g, 'to'), v.replace(/\s*to-v/g, '')]) out.add(norm(x));
+  }
+  return out;
+}
+function matchAll(inputs, targets) {
+  const pool = targets.map(t => ({ t, v: variants(t), used: false }));
+  return inputs.map(x => { const n = norm(x); const hit = n && pool.find(p => !p.used && p.v.has(n)); if (hit) hit.used = true; return !!hit; });
+}
+
+const pool = () => WORDS.filter(w => S.days.has(w.d));
+const saPool = () => pool().filter(w => w.sl.length || w.al.length);
+const saHint = w => [w.sl.length ? `<b>Syn</b> ${hint(w.sl.length)}` : '', w.al.length ? `<b>Ant</b> ${hint(w.al.length)}` : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+const saBlock = w => `<div class="sa">${w.s ? `<div><b>Syn</b>${esc(w.s)}</div>` : ''}${w.a ? `<div class="ant"><b>Ant</b>${esc(w.a)}</div>` : ''}${!w.s && !w.a ? '<div class="meta">동의어·반의어 없음</div>' : ''}</div>`;
+const exFill = (w, cls) => esc(w.e).replace('___', `<span class="fill ${cls || ''}">${esc(w.f)}</span>`);
+const exLine = w => w.e ? `<div class="exline"><i>${exFill(w)}</i><i class="ko">${esc(w.k)}</i></div>` : '';
+function addWrong(w) { S.wrong[w] = (S.wrong[w] || 0) + 1; save(); }
+function easeWrong(w) { if (S.wrong[w]) { S.wrong[w]--; if (!S.wrong[w]) delete S.wrong[w]; save(); } }
+
+/* ---------- cards ---------- */
+function startCards(list) { S.card = { queue: S.mix ? shuffle(list) : list.slice(), total: list.length, known: 0, missed: new Set(), flip: false }; }
+function viewCard() {
+  const c = S.card;
+  const setup = `<div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="seg" role="group" aria-label="방향"><button data-dir="mw" aria-pressed="${S.dir === 'mw'}">뜻 → 단어</button><button data-dir="wm" aria-pressed="${S.dir === 'wm'}">단어 → 뜻</button></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="mix" ${S.mix ? 'checked' : ''}> 섞기</label><button class="btn" data-act="cards-all">처음부터</button></div></div>`;
+  if (!c || !c.total) return setup + `<p class="empty">선택한 Day에 단어가 없어요.</p>`;
+  if (!c.queue.length) return setup + `<div class="paper"><h2>다 외웠어요</h2><p class="pen score">${c.total}</p><p style="text-align:center">처음에 몰랐던 단어 <b class="cnt">${c.missed.size}</b>개</p>
+    <div class="acts">${c.missed.size ? `<button class="btn red" data-act="cards-missed">몰랐던 것만 다시</button>` : '<span></span>'}<button class="btn fill" data-act="cards-all">전체 다시</button></div></div>`;
+  const w = c.queue[0];
+  const done = c.total - c.queue.length;
+  const front = S.dir === 'mw'
+    ? `<p class="mean">${esc(w.t)}</p><div class="hint">${saHint(w) || '동의어·반의어 없음'}</div>`
+    : `<p class="word">${esc(w.w)} ${spkBtn(w.w)}</p><div class="hint">${saHint(w) || '동의어·반의어 없음'}</div>`;
+  const back = `<p class="word">${esc(w.w)} ${spkBtn(w.w)}</p><p class="mean">${esc(w.m)}</p>${saBlock(w)}${exLine(w)}`;
+  return setup + `<div class="meta">Day ${w.d} · ${done + 1} / ${c.total} · 남은 카드 ${c.queue.length}</div>
+    <div class="bar"><i style="width:${done / c.total * 100}%"></i></div>
+    <div class="paper card" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">${c.flip ? back : front}<span class="flipnote">${c.flip ? '' : '눌러서 정답 보기'}</span></div>
+    <div class="acts">${c.flip
+      ? `<button class="btn redfill" data-act="no">몰랐어요</button><button class="btn fill" data-act="yes">알았어요</button>`
+      : `<button class="btn" data-act="flip" style="grid-column:1/-1">정답 보기</button>`}</div>`;
+}
+
+/* ---------- quiz (실전 시험 + 동의어·반의어) ---------- */
+function startQuiz(mode, list) { S.quiz = { mode, list: S.mix ? shuffle(list) : list.slice(), i: 0, res: [], graded: null }; }
+function quizSetup(mode) {
+  const n = mode === 'test' ? pool().length : saPool().length;
+  const opts = [0, 20, 40].filter(k => k < n).map(k => `<option value="${k}" ${S.qn === k ? 'selected' : ''}>${k ? k + '문제' : '전체 ' + n + '문제'}</option>`).join('');
+  const what = mode === 'test'
+    ? '학원 시험처럼 <b>뜻</b>을 보고 단어와 동의어·반의어를 써요. 커트라인 87.5% (40문제 중 35개).'
+    : '<b>단어</b>를 보고 동의어·반의어만 써요. 동의어나 반의어가 있는 단어만 나와요.';
+  return `<div class="paper"><h2>${mode === 'test' ? '실전 시험' : '동의어·반의어 연습'}</h2><p>${what}</p>
+    <div class="row"><select id="qn" aria-label="문제 수">${opts}</select><label class="chk"><input type="checkbox" id="mix" ${S.mix ? 'checked' : ''}> 섞기</label>
+    <button class="btn fill" data-act="go-${mode}">시작</button></div></div>`;
+}
+function fields(w, mode, g) {
+  const f = (cls, key, label, i, val) => {
+    const st = g ? (g[key][i] ? 'good' : 'bad') : '';
+    return `<div class="fld ${cls} ${st}"><span>${label}</span><input id="in-${key}-${i}" data-k="${key}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" ${g ? 'readonly' : ''} value="${esc(val || '')}">${g ? `<span class="mk pen">${g[key][i] ? '✓' : '✗'}</span>` : ''}</div>`;
+  };
+  const v = g ? g.vals : { w: [''], s: [], a: [] };
+  let h = mode === 'test' ? f('', 'w', '단어', 0, v.w[0]) : '';
+  w.sl.forEach((_, i) => h += f('', 's', 'Syn ' + C[i], i, v.s[i]));
+  w.al.forEach((_, i) => h += f('ant', 'a', 'Ant ' + C[i], i, v.a[i]));
+  return h;
+}
+function viewQuiz(mode) {
+  const q = S.quiz;
+  if (!q || q.mode !== mode || (!!q.srs !== (S.tab === 'today'))) return quizSetup(mode);
+  if (!q.list.length) return `<p class="empty">문제가 없어요. Day를 골라 주세요.</p>`;
+  if (q.i >= q.list.length) {
+    const ok = q.res.filter(r => r.ok).length, n = q.res.length, pass = ok / n >= 0.875;
+    const bad = q.res.filter(r => !r.ok);
+    if (q.srs) { const first = q.res.filter(r => r.first), fo = first.filter(r => r.ok).length, missed = first.filter(r => !r.ok);
+      return `<div class="paper"><h2>오늘 복습 끝!</h2><p class="pen score">${fo} / ${first.length}</p>
+      <p style="text-align:center;margin-top:0">${missed.length ? `처음에 틀린 <b class="cnt">${missed.length}</b>개는 내일 다시 나와요.` : '<b style="color:var(--teal)">한 번에 다 맞혔어요!</b>'}</p>
+      ${missed.length ? `<div class="list">${missed.map(r => `<div class="item"><div class="w">${esc(r.w.w)} ${spkBtn(r.w.w)}</div><div class="m">${esc(r.w.t)}</div>${saBlock(r.w)}</div>`).join('')}</div>` : ''}
+      <div class="acts"><span></span><button class="btn fill" data-act="new-quiz">확인</button></div></div>`; }
+    return `<div class="paper"><h2>${mode === 'test' ? '시험 결과' : '연습 결과'}</h2>
+      <p class="pen score">${ok} / ${n}</p>
+      <p style="text-align:center;margin-top:0">${pass ? '<b style="color:var(--teal)">통과!</b> 커트라인 87.5% 넘었어요.' : `<b style="color:var(--red)">재시험</b> 커트라인까지 ${Math.ceil(n * 0.875) - ok}개 더 맞혀야 해요.`}</p>
+      ${bad.length ? `<div class="list">${bad.map(r => `<div class="item"><div class="w">${esc(r.w.w)} ${spkBtn(r.w.w)}</div><div class="m">${esc(r.w.t)}</div>${saBlock(r.w)}</div>`).join('')}</div>` : ''}
+      <div class="acts">${bad.length ? `<button class="btn red" data-act="retry">틀린 것만 다시</button>` : '<span></span>'}<button class="btn fill" data-act="new-quiz">새로 시작</button></div></div>`;
+  }
+  const w = q.list[q.i], g = q.graded;
+  const prompt = mode === 'test'
+    ? `<p class="mean">${esc(w.t)}</p>`
+    : `<p class="word">${esc(w.w)} ${spkBtn(w.w)}</p><p class="mean" style="font-size:16px;line-height:28px">${esc(w.t)}</p>`;
+  return `<div class="meta">Day ${w.d} · ${q.i + 1} / ${q.list.length} · 맞힘 ${q.res.filter(r => r.ok).length}</div>
+    <div class="bar"><i style="width:${q.i / q.list.length * 100}%"></i></div>
+    <div class="paper">${prompt}${mode === 'test' && !w.sl.length && !w.al.length ? '<div class="hint">동의어·반의어 없음 — 단어만 쓰면 돼요</div>' : ''}
+    <form class="q" id="qf">${fields(w, mode, g)}
+    ${g ? `<div class="ans"><p class="word" style="font-size:30px">${esc(w.w)} ${spkBtn(w.w)} <span class="pen" style="font-size:40px">${g.ok ? '참 잘했어요' : '다시 보기'}</span></p><p class="mean" style="font-size:16px;line-height:28px">${esc(w.m)}</p>${saBlock(w)}</div>
+      <button class="btn fill" type="submit" id="nextbtn">${q.i + 1 < q.list.length ? '다음' : '결과 보기'}</button>`
+      : `<button class="btn fill" type="submit">채점</button>`}</form></div>`;
+}
+function grade() {
+  const q = S.quiz, w = q.list[q.i];
+  const val = k => [...document.querySelectorAll(`#qf input[data-k="${k}"]`)].map(x => x.value);
+  const vals = { w: val('w'), s: val('s'), a: val('a') };
+  const g = { vals, w: q.mode === 'test' ? [norm(vals.w[0]) === norm(w.w)] : [], s: matchAll(vals.s, w.sl), a: matchAll(vals.a, w.al) };
+  g.ok = [...g.w, ...g.s, ...g.a].every(Boolean);
+  q.graded = g;
+  const first = !q.srs || !q.seen.has(w.w);
+  q.res.push({ w, ok: g.ok, first });
+  g.ok ? easeWrong(w.w) : addWrong(w.w);
+  if (q.srs) {
+    if (first) { q.seen.add(w.w); const b = g.ok ? Math.min(((S.srs[w.w] || {}).b ?? 0) + 1, IV.length - 1) : 0; S.srs[w.w] = { b, due: today() + IV[b] }; save(); }
+    if (!g.ok) q.list.push(w);
+  }
+}
+
+/* ---------- 오늘 복습 (간격 반복) ---------- */
+const IV = [1, 2, 4, 7, 14, 30];
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
+const dueList = () => WORDS.filter(w => S.srs[w.w] && S.srs[w.w].due <= today()).sort((a, b) => S.srs[a.w].due - S.srs[b.w].due);
+const newList = () => pool().filter(w => !S.srs[w.w]);
+function startSrs(list) { S.quiz = { mode: 'test', srs: true, seen: new Set(), list, i: 0, res: [], graded: null }; }
+function viewToday() {
+  if (S.quiz && S.quiz.srs) return viewQuiz('test');
+  const due = dueList(), nw = newList(), started = Object.keys(S.srs).length;
+  const nxt = WORDS.filter(w => S.srs[w.w] && S.srs[w.w].due > today()).map(w => S.srs[w.w].due - today());
+  const tm = nxt.filter(d => d === 1).length;
+  const boxes = [0, 1, 2, 3, 4, 5].map(b => WORDS.filter(w => S.srs[w.w] && S.srs[w.w].b === b).length);
+  return `<div class="paper"><h2>오늘 복습할 단어 <span class="cnt">${due.length}</span></h2>
+    <p>${due.length ? '뜻을 보고 단어와 동의어·반의어를 써요. 틀리면 내일, 맞히면 2일 → 4일 → 7일 → 14일 → 30일 뒤에 다시 나와요.' : (started ? `오늘 복습은 끝났어요. 내일 복습할 단어 ${tm}개.` : '아직 시작한 단어가 없어요. 아래에서 새 단어를 시작해요.')}</p>
+    ${due.length ? `<div class="row"><button class="btn fill" data-act="srs-due">복습 시작${due.length > 20 ? ' (20개씩)' : ''}</button></div>` : ''}</div>
+    <div class="paper" style="margin-top:16px"><h2>새 단어 <span class="cnt">${nw.length}</span></h2>
+    <p>위에서 고른 Day 중 아직 한 번도 안 푼 단어예요. 한 번 풀면 복습 일정에 들어가요.</p>
+    ${nw.length ? `<div class="row"><button class="btn" data-act="srs-new">새 단어 10개 풀기</button></div>` : ''}</div>
+    ${started ? `<p class="meta" style="margin-top:16px">전체 ${WORDS.length}단어 중 ${started}개 시작 · 내일 다시 ${boxes[0]} · 익히는 중 ${boxes[1] + boxes[2]} · 잘 아는 단어 ${boxes[3] + boxes[4] + boxes[5]}</p>` : ''}`;
+}
+
+/* ---------- 예문 퀴즈 ---------- */
+const posOf = w => (w.t.split(' ')[0].split('/')[0] || '').replace('.', '');
+function makeOpts(w, from) {
+  const other = from.filter(x => x.w !== w.w && x.r !== w.r);
+  const same = shuffle(other.filter(x => posOf(x) === posOf(w)));
+  const pick = same.slice(0, 3);
+  for (const x of shuffle(other)) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
+  return shuffle([w, ...pick]).map(x => x.w);
+}
+function startEx(list) {
+  const src = pool().filter(w => w.e);
+  S.ex = { list: list.map(w => ({ w, opts: makeOpts(w, src.length >= 4 ? src : WORDS.filter(x => x.e)) })), i: 0, res: [], ans: null };
+  S.veil = false;
+}
+function exSetup() {
+  const n = pool().filter(w => w.e).length;
+  const opts = [0, 20].filter(k => k < n).map(k => `<option value="${k}" ${S.exN === k ? 'selected' : ''}>${k ? k + '문제' : '전체 ' + n + '문제'}</option>`).join('');
+  return `<div class="paper"><h2>예문 퀴즈</h2><p>예문의 빈칸에 알맞은 단어를 넣어요. <b>직접 쓰기</b>는 문장에 맞는 형태(과거형, 복수형 등)로 써야 정답이에요. 틀린 문제는 다 맞힐 때까지 다시 나와요.</p>
+    <div class="row" style="margin-bottom:10px"><div class="seg" role="group" aria-label="풀이 방식"><button data-exmode="choice" aria-pressed="${S.exMode === 'choice'}">보기 고르기</button><button data-exmode="type" aria-pressed="${S.exMode === 'type'}">직접 쓰기</button></div></div>
+    <div class="row"><select id="exn" aria-label="문제 수">${opts}</select><label class="chk"><input type="checkbox" id="mix" ${S.mix ? 'checked' : ''}> 섞기</label>
+    <button class="btn fill" data-act="go-ex">시작</button></div></div>`;
+}
+function viewEx() {
+  const x = S.ex;
+  if (!x) return exSetup();
+  if (!x.list.length) return `<p class="empty">예문이 있는 단어가 없어요.</p>`;
+  if (x.i >= x.list.length) {
+    const ok = x.res.filter(r => r.ok).length, bad = x.res.filter(r => !r.ok);
+    const veil = S.veil && bad.length ? `<div class="veil" role="dialog" aria-modal="true"><div class="dlg"><h2>틀린 문제 <span class="cnt">${bad.length}</span>개</h2><p>틀린 것만 모아서 다시 풀어 볼까요?</p><div class="acts"><button class="btn" data-act="ex-close">나중에</button><button class="btn fill" data-act="ex-retry">다시 풀기</button></div></div></div>` : '';
+    return `<div class="paper"><h2>예문 퀴즈 결과</h2><p class="pen score">${ok} / ${x.res.length}</p>
+      <p style="text-align:center;margin-top:0">${bad.length ? `틀린 문제 <b class="cnt">${bad.length}</b>개` : '<b style="color:var(--teal)">전부 맞혔어요!</b>'}</p>
+      ${bad.length ? `<div class="list">${bad.map(r => `<div class="item"><div class="w">${esc(r.w.w)} ${spkBtn(r.w.w)}</div><div class="m">${exLine(r.w)}</div></div>`).join('')}</div>` : ''}
+      <div class="acts">${bad.length ? `<button class="btn red" data-act="ex-retry">틀린 것만 다시</button>` : '<span></span>'}<button class="btn fill" data-act="ex-new">새로 시작</button></div></div>` + veil;
+  }
+  const it = x.list[x.i], w = it.w, a = x.ans;
+  const sent = a ? exFill(w, a.ok ? '' : 'bad') : esc(w.e).replace('___', '<span class="blank">?</span>');
+  let body;
+  if (S.exMode === 'choice') {
+    body = `<div class="opts">${it.opts.map((o, j) => {
+      const cls = a ? (o === w.w ? 'right' : (a.pick === o ? 'wrongpick' : '')) : '';
+      return `<button class="opt ${cls}" data-opt="${j}" ${a ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>`;
+  } else {
+    body = `<form class="q" id="exf"><div class="fld ${a ? (a.ok ? 'good' : 'bad') : ''}"><span>빈칸</span><input id="ex-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" ${a ? 'readonly' : ''} value="${esc(a ? a.pick : '')}">${a ? `<span class="mk pen">${a.ok ? '✓' : '✗'}</span>` : ''}</div>${a ? '' : '<button class="btn fill" type="submit">확인</button>'}</form>`;
+  }
+  const after = a ? `<div class="ans"><p class="word" style="font-size:30px">${esc(w.w)} ${canSpeak ? `<button class="spk" type="button" data-say="${esc(w.e.replace('___', w.f))}" aria-label="예문 듣기">${SPK}</button>` : ''} <span class="pen" style="font-size:40px">${a.ok ? '참 잘했어요' : '다시 보기'}</span></p>
+    ${a.note ? `<p style="color:var(--red);margin:0 0 6px">${a.note}</p>` : ''}<p class="mean" style="font-size:16px;line-height:28px">${esc(w.t)}</p>${saBlock(w)}
+    <button class="btn fill" id="nextbtn" data-act="ex-next" style="width:100%;margin-top:14px">${x.i + 1 < x.list.length ? '다음' : '결과 보기'}</button></div>` : '';
+  return `<div class="meta">Day ${w.d} · ${x.i + 1} / ${x.list.length} · 맞힘 ${x.res.filter(r => r.ok).length}</div>
+    <div class="bar"><i style="width:${x.i / x.list.length * 100}%"></i></div>
+    <div class="paper"><p class="exs">${sent}</p>${a ? `<p class="ko">${esc(w.k)}</p>` : ''}${body}${after}</div>`;
+}
+function exAnswer(pick) {
+  const x = S.ex, w = x.list[x.i].w;
+  let ok, note = '';
+  if (S.exMode === 'choice') ok = pick === w.w;
+  else {
+    ok = norm(pick) === norm(w.f);
+    if (!ok && norm(pick) === norm(w.w)) note = `단어는 맞았어요! 문장에서는 <b>${esc(w.f)}</b> 형태로 써야 해요.`;
+  }
+  x.ans = { pick, ok, note };
+  x.res.push({ w, ok });
+  ok ? easeWrong(w.w) : addWrong(w.w);
+}
+
+/* ---------- word list ---------- */
+function viewList() {
+  const qs = norm(S.q);
+  const rows = pool().filter(w => !qs || [w.w, w.m, w.s, w.a].some(x => norm(x).includes(qs)));
+  let h = `<input class="search" id="search" type="search" placeholder="단어·뜻·동의어 검색" value="${esc(S.q)}" aria-label="검색">`;
+  if (!rows.length) return h + `<p class="empty">찾는 단어가 없어요.</p>`;
+  for (const d of DAYS) {
+    const r = rows.filter(w => w.d === d);
+    if (!r.length) continue;
+    h += `<h3 class="dayh">Day ${d} <span class="meta">${r.length}개</span></h3><div class="list">` + r.map(w => {
+      const code = (w.sl.length ? 'S' + w.sl.length : '') + (w.al.length ? 'A' + w.al.length : '') || '0';
+      return `<div class="item"><div class="w">${esc(w.w)}<span class="code">${code}</span>${S.wrong[w.w] ? `<span class="cnt">✗${S.wrong[w.w]}</span>` : ''}</div>${spkBtn(w.w)}<div class="m">${esc(w.m)}</div>${w.s || w.a ? saBlock(w) : ''}${w.e ? `<div class="m">${exLine(w)}</div>` : ''}</div>`;
+    }).join('') + `</div>`;
+  }
+  return h;
+}
+
+/* ---------- wrong notes ---------- */
+function viewWrong() {
+  const list = Object.entries(S.wrong).filter(([w]) => byW[w]).sort((a, b) => b[1] - a[1]);
+  if (!list.length) return `<div class="paper"><h2>오답 노트</h2><p>아직 틀린 단어가 없어요. 카드에서 <b>몰랐어요</b>를 누르거나 시험에서 틀리면 여기에 모여요.</p></div>`;
+  return `<div class="paper"><h2>오답 노트 <span class="cnt">${list.length}</span></h2><p class="meta" style="margin-top:0">틀릴 때마다 ✗가 하나씩 늘고, 시험에서 맞히면 하나씩 줄어요. 선택한 Day와 상관없이 전부 보여요.</p>
+    <div class="row"><button class="btn" data-act="wrong-cards">오답 카드</button><button class="btn fill" data-act="wrong-test">오답 시험</button>
+    <button class="btn red" data-act="clear">${S.clearArm ? '정말 지울까요? 한 번 더' : '기록 지우기'}</button></div></div>
+    <div class="list">${list.map(([k, n]) => { const w = byW[k]; return `<div class="item"><div class="w">${esc(w.w)} <span class="code">Day ${w.d}</span> <span class="cnt">✗${n}</span></div>${spkBtn(w.w)}<div class="m">${esc(w.t)}</div>${saBlock(w)}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- render + events ---------- */
+function render() {
+  $('days').innerHTML = DAYS.map(d => `<button class="chip" data-day="${d}" aria-pressed="${S.days.has(d)}">Day ${d}</button>`).join('') + `<span style="align-self:center;opacity:.9">${pool().length}단어</span>`;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab));
+  if (!HASEX) { $('tab-ex').hidden = true; if (S.tab === 'ex') S.tab = 'card'; }
+  const v = { today: viewToday, card: viewCard, test: () => viewQuiz('test'), ex: viewEx, sa: () => viewQuiz('sa'), list: viewList, wrong: viewWrong }[S.tab];
+  $('app').innerHTML = v();
+  const first = document.querySelector('#qf input:not([readonly]), #ex-in:not([readonly])');
+  if (first) first.focus({ preventScroll: true });
+  else if ($('nextbtn')) $('nextbtn').focus({ preventScroll: true });
+}
+function act(a) {
+  const c = S.card;
+  if (a === 'flip' && c && c.queue.length) { c.flip = !c.flip; if (c.flip && S.dir === 'mw') speak(c.queue[0].w); }
+  else if (a === 'yes') { c.queue.shift(); c.flip = false; }
+  else if (a === 'no') { const w = c.queue.shift(); c.queue.push(w); if (!c.missed.has(w.w)) { c.missed.add(w.w); addWrong(w.w); } c.flip = false; }
+  else if (a === 'cards-all') startCards(pool());
+  else if (a === 'cards-missed') startCards(WORDS.filter(w => c.missed.has(w.w)));
+  else if (a === 'go-test' || a === 'go-sa') {
+    const mode = a.slice(3), n = +($('qn')?.value || 0); S.qn = n;
+    let l = mode === 'test' ? pool() : saPool(); if (S.mix) l = shuffle(l); if (n) l = l.slice(0, n);
+    S.quiz = { mode, list: l, i: 0, res: [], graded: null };
+  }
+  else if (a === 'retry') { const q = S.quiz; startQuiz(q.mode, q.res.filter(r => !r.ok).map(r => r.w)); }
+  else if (a === 'new-quiz') S.quiz = null;
+  else if (a === 'srs-due') startSrs(dueList().slice(0, 20));
+  else if (a === 'srs-new') startSrs(newList().slice(0, 10));
+  else if (a === 'go-ex') { const n = +($('exn')?.value || 0); S.exN = n; let l = pool().filter(w => w.e); if (S.mix) l = shuffle(l); if (n) l = l.slice(0, n); startEx(l); }
+  else if (a === 'ex-next') { S.ex.i++; S.ex.ans = null; if (S.ex.i >= S.ex.list.length) S.veil = true; }
+  else if (a === 'ex-retry') { const bad = S.ex.res.filter(r => !r.ok).map(r => r.w); startEx(S.mix ? shuffle(bad) : bad); }
+  else if (a === 'ex-close') S.veil = false;
+  else if (a === 'ex-new') { S.ex = null; S.veil = false; }
+  else if (a === 'wrong-cards') { startCards(Object.keys(S.wrong).map(k => byW[k]).filter(Boolean)); S.tab = 'card'; }
+  else if (a === 'wrong-test') { startQuiz('test', Object.keys(S.wrong).map(k => byW[k]).filter(Boolean)); S.tab = 'test'; }
+  else if (a === 'clear') { if (S.clearArm) { S.wrong = {}; save(); S.clearArm = false; } else { S.clearArm = true; } render(); return; }
+  S.clearArm = false;
+  render();
+}
+document.addEventListener('click', e => {
+  const say = e.target.closest('[data-say]'); if (say) { e.stopPropagation(); speak(say.dataset.say); return; }
+  const day = e.target.closest('[data-day]');
+  if (day) { const d = +day.dataset.day; if (S.days.has(d) && S.days.size > 1) S.days.delete(d); else S.days.add(d); startCards(pool()); S.quiz = null; S.ex = null; S.veil = false; render(); return; }
+  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; S.clearArm = false; if (S.tab === 'wrong' || S.tab === 'list') {} render(); window.scrollTo(0, 0); return; }
+  const dir = e.target.closest('[data-dir]'); if (dir) { S.dir = dir.dataset.dir; if (S.card) S.card.flip = false; render(); return; }
+  const em = e.target.closest('[data-exmode]'); if (em) { S.exMode = em.dataset.exmode; render(); return; }
+  const op = e.target.closest('[data-opt]'); if (op && S.ex && !S.ex.ans) { exAnswer(S.ex.list[S.ex.i].opts[+op.dataset.opt]); render(); return; }
+  const el = e.target.closest('[data-act]'); if (el) act(el.dataset.act);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches?.('.card') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act('flip'); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'mix') S.mix = e.target.checked; if (e.target.id === 'qn') S.qn = +e.target.value; if (e.target.id === 'exn') S.exN = +e.target.value; });
+document.addEventListener('input', e => {
+  if (e.target.id === 'search') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const s = $('search'); s.focus(); try { s.setSelectionRange(pos, pos); } catch (x) {} }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'exf') { e.preventDefault(); if (!S.ex.ans) { const v = $('ex-in').value; if (!v.trim()) return; exAnswer(v); render(); } return; }
+  if (e.target.id !== 'qf') return;
+  e.preventDefault();
+  const q = S.quiz;
+  if (!q.graded) {
+    const empty = [...document.querySelectorAll('#qf input')].find(x => !x.value.trim());
+    if (empty && document.activeElement !== empty && document.activeElement?.tagName === 'INPUT' && document.activeElement.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING) { empty.focus(); return; }
+    grade();
+  } else { q.i++; q.graded = null; }
+  render();
+});
+
+function start(data) {
+  load();
+  if (data && data.wrong) S.wrong = data.wrong;
+  if (data && data.tab) S.tab = data.tab;
+  if (data && data.days && data.days.length) S.days = new Set(data.days);
+  startCards(pool());
+  render();
+}
+window.claude?.hot?.snapshot?.(() => ({ tab: S.tab, days: [...S.days], wrong: S.wrong }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
