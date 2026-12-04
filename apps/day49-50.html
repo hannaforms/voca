@@ -57,6 +57,8 @@ select{min-height:44px;border:2px solid var(--line);border-radius:10px;backgroun
 .sa div{white-space:pre-line}
 .sa b{display:inline-block;width:3em;color:var(--teal)}
 .sa .ant b{color:var(--red)}
+.card .sa,.ans .sa{font-size:24px;line-height:34px;font-weight:600;gap:6px;margin-top:14px}
+.card .sa b,.ans .sa b{font-size:17px;width:2.8em}
 .spk{width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);background:var(--paper);color:var(--teal);display:inline-grid;place-items:center;cursor:pointer;flex:none}
 .spk svg{width:20px;height:20px}
 .pen{font-family:"Nanum Pen Script",cursive;color:var(--red);line-height:1}
@@ -124,6 +126,7 @@ let S = { tab: 'card', days: new Set(DAYS), wrong: {}, dir: 'mw', mix: true, qn:
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.wrong) S.wrong = v.wrong; } catch (e) {} }
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ wrong: S.wrong })); } catch (e) {} }
 function speak(t) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
+function speakAll(list) { if (!canSpeak) return; try { speechSynthesis.cancel(); for (const t of list) { const u = new SpeechSynthesisUtterance(String(t).replace(/to-v/g, 'to').replace(/[()]/g, '')); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); } } catch (e) {} }
 const spkBtn = w => canSpeak ? `<button class="spk" type="button" data-say="${esc(w)}" aria-label="${esc(w)} 듣기">${SPK}</button>` : '';
 
 const norm = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\.$/, '').replace(/\s+/g, ' ').trim();
@@ -269,7 +272,7 @@ function render() {
 }
 function act(a) {
   const c = S.card;
-  if (a === 'flip' && c && c.queue.length) { c.flip = !c.flip; }
+  if (a === 'flip' && c && c.queue.length) { c.flip = !c.flip; if (c.flip) { const w = c.queue[0]; speakAll([...(S.dir === 'mw' ? [w.w] : []), ...w.sl, ...w.al]); } }
   else if (a === 'yes') { c.queue.shift(); c.flip = false; }
   else if (a === 'no') { const w = c.queue.shift(); c.queue.push(w); if (!c.missed.has(w.w)) { c.missed.add(w.w); addWrong(w.w); } c.flip = false; }
   else if (a === 'cards-all') startCards(pool());
