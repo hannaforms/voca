@@ -1,8 +1,9 @@
 // 윤건이 단어장 목록 + apps 폴더의 앱을 오프라인에서도 열 수 있게 저장
 // 새 앱을 추가하면 APP_FILES에 한 줄 넣고 CACHE 숫자를 올리세요.
-const CACHE = 'geon-hub-v7';
+const CACHE = 'geon-hub-v8';
 const APP_FILES = [
   './apps/all.html',
+  './apps/read101-ch4.html',
   './apps/read101-ch3.html',
   './apps/read101-ch2.html',
   './apps/read101-ch1.html',
