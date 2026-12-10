@@ -110,7 +110,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;text-align:center}
    새 앱을 추가할 때: apps 폴더에 HTML을 넣고 아래 APPS에 한 줄 추가 (sw.js의 APP_FILES에도 추가) */
 const SECTIONS = [
   { id:'day',   title:'어원 Day 단어장', note:'학원 시험 범위(2일치)' },
-  { id:'read',  title:'독해 단어',       note:'구조독해 · 모의고사 지문' },
+  { id:'read',  title:'독해 단어',       note:'구조독해 · 모의고사 · TOEFL 지문' },
   { id:'book',  title:'수능 어휘 교재',   note:'UNIT별 40단어' }
 ];
 
@@ -121,6 +121,7 @@ const APPS = [
   { sec:'day',  href:'apps/day49-50.html',     title:'Day 49–50',          desc:'47단어 · 뜻 보고 단어 + 동의어·반의어',          tags:['시험형'], added:'2026-11-23' },
   { sec:'day',  href:'apps/day41-44.html',     title:'Day 41–44',          desc:'96단어 · 뜻 보고 단어 + 동의어·반의어',          tags:['시험형'], added:'2026-11-21' },
 
+  { sec:'read', href:'apps/toefl-codebreaker-1.html', title:'TOEFL Codebreaker 단어 1', desc:'iBT Reading · 31단어 · 스펠링·예문퀴즈·실전테스트', tags:['시험형'], added:'2026-12-10' },
   { sec:'read', href:'apps/gujo-1.html',       title:'구조독해 단어 1',     desc:'22단어 · 스펠링·예문퀴즈·실전테스트',       tags:['시험형'], added:'2026-11-22' },
   { sec:'read', href:'apps/dokhae-1102.html',  title:'11/2 독해 단어',      desc:'제목·주제 추론 6개 지문 · 44단어',          tags:[],         added:'2026-11-01' },
   { sec:'read', href:'apps/renewable.html',    title:'재생에너지 독해 단어', desc:'2020년 11월 23번 지문 · 29단어',            tags:[],         added:'2026-11-01' },
