@@ -105,6 +105,11 @@ button{font:inherit;color:inherit}
 .fc-sub{display:flex;align-items:center;gap:10px}
 .ipa{font-family:var(--f-en);color:var(--muted);font-size:.98rem}
 .fc-hint{margin-top:6px;font-size:.8rem;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:3px 12px}
+.fc-dir{display:flex;gap:8px}
+.fc-dir .toggle{flex:1;padding:9px 10px;font-size:.9rem}
+.fc-q .sense-ko{font-size:1.3rem}
+.fc-q .sense-en{font-size:1.1rem}
+.fc-q .senses{gap:12px}
 .fc-back{border-top:1px dashed var(--border);padding-top:16px;cursor:default}
 
 .detail{display:flex;flex-direction:column;gap:12px}
@@ -255,6 +260,10 @@ mark.hl.miss{background:var(--red-soft);color:var(--red)}
 
   <!-- 플래시카드 -->
   <section class="page" id="page-flash" role="tabpanel">
+    <div class="fc-dir" role="group" aria-label="카드 방향">
+      <button type="button" class="toggle" id="fc-dir-wm" aria-pressed="true">단어 → 뜻</button>
+      <button type="button" class="toggle" id="fc-dir-mw" aria-pressed="false">뜻 → 단어</button>
+    </div>
     <div class="progress-row">
       <div class="progress-bar"><div class="progress-fill" id="fc-fill"></div></div>
       <span class="progress-label" id="fc-label">0 / 0</span>
@@ -266,9 +275,10 @@ mark.hl.miss{background:var(--red-soft);color:var(--red)}
     </div>
     <div class="stack" id="fc-play">
       <div class="fc" id="fc-card" role="button" tabindex="0" aria-expanded="false" aria-label="카드를 눌러 뜻 보기">
+        <div class="fc-q" id="fc-q" hidden></div>
         <div class="fc-front">
           <span class="fc-word" id="fc-word"></span>
-          <div class="fc-sub">
+          <div class="fc-sub" id="fc-sub">
             <span class="ipa" id="fc-ipa"></span>
             <button type="button" class="say" id="fc-say" data-say="" aria-label="발음 듣기"></button>
           </div>
@@ -559,16 +569,16 @@ $('#m-secondary').addEventListener('click',()=>{const f=M.s;closeModal();if(f)f(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal();});
 
 /* ---------- 플래시카드 ---------- */
-const F={queue:[],cur:-1,o:0,x:0,done:0,total:0,revealed:false,label:'전체 단어'};
+const F={rev:false,ids:null,queue:[],cur:-1,o:0,x:0,done:0,total:0,revealed:false,label:'전체 단어'};
 function flashStart(ids,label){
-  F.queue=shuffle(ids);F.total=ids.length;F.o=0;F.x=0;F.done=0;F.label=label||'전체 단어';
+  F.ids=ids.slice();F.queue=shuffle(ids);F.total=ids.length;F.o=0;F.x=0;F.done=0;F.label=label||'전체 단어';
   $('#fc-done').hidden=true;$('#fc-play').hidden=false;
   flashNext();
 }
 function flashNext(){
   if(!F.queue.length){flashFinish();return;}
   F.cur=F.queue.shift();F.revealed=false;renderFlash();
-  if(!$('#page-flash').hidden)autoSpeak(sayOf(W[F.cur]));
+  if(!F.rev&&!$('#page-flash').hidden)autoSpeak(sayOf(W[F.cur]));
 }
 function flashStats(){
   $('#fc-fill').style.width=(F.total?F.done/F.total*100:0)+'%';
@@ -583,12 +593,16 @@ function renderFlash(){
   $('#fc-say').dataset.say=sayOf(w);
   $('#fc-back').innerHTML=detailHTML(w);
   $('#fc-back').hidden=true;$('#fc-hint').hidden=false;
+  $('#fc-q').innerHTML='<div class="senses">'+w.s.map(x=>'<div class="sense"><span class="pos">'+(POS[x[0]]||x[0])+'</span><div class="sense-txt"><span class="sense-ko">'+esc(x[1])+'</span><span class="sense-en">'+esc(x[2])+'</span></div></div>').join('')+'</div>';
+  $('#fc-q').hidden=!F.rev;$('#fc-word').hidden=F.rev;$('#fc-sub').hidden=F.rev;
+  $('#fc-hint').textContent=F.rev?'탭해서 단어 보기':'탭해서 뜻 보기';
   $('#fc-card').setAttribute('aria-expanded','false');
   flashStats();
 }
 function reveal(){
   if(F.revealed||F.cur<0)return;
   F.revealed=true;$('#fc-back').hidden=false;$('#fc-hint').hidden=true;
+  if(F.rev){$('#fc-q').hidden=true;$('#fc-word').hidden=false;$('#fc-sub').hidden=false;autoSpeak(sayOf(W[F.cur]));}
   $('#fc-card').setAttribute('aria-expanded','true');
 }
 $('#fc-card').addEventListener('click',e=>{if(e.target.closest('[data-say]'))return;reveal();});
@@ -603,6 +617,13 @@ function flashFinish(){
   $('#fc-to-wrong').hidden=S.wrong.size===0;
 }
 $('#fc-restart').addEventListener('click',()=>flashStart(range(N)));
+function flashDir(rev){
+  if(F.rev===rev)return;F.rev=rev;stopSpeak();
+  $('#fc-dir-wm').setAttribute('aria-pressed',String(!rev));$('#fc-dir-mw').setAttribute('aria-pressed',String(rev));
+  flashStart(F.ids||range(N),F.label);
+}
+$('#fc-dir-wm').addEventListener('click',()=>flashDir(false));
+$('#fc-dir-mw').addEventListener('click',()=>flashDir(true));
 $('#fc-to-wrong').addEventListener('click',()=>showPage('wrong'));
 
 /* ---------- 예문퀴즈 ---------- */
