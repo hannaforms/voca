@@ -1,6 +1,6 @@
 // 단어장 목록 + apps 폴더의 앱을 오프라인에서도 열 수 있게 저장
 // 새 앱을 추가하면 APP_FILES에 한 줄 넣고 CACHE 숫자를 올리세요.
-const CACHE = 'voca-hub-v17';
+const CACHE = 'voca-hub-v18';
 const APP_FILES = [
   './apps/day-review.html',
   './apps/day55-56.html',
@@ -12,6 +12,8 @@ const APP_FILES = [
   './apps/gujo-1.html',
   './apps/dokhae-1102.html',
   './apps/renewable.html',
+  './apps/unit11.html',
+  './apps/unit10.html',
   './apps/unit09.html',
   './apps/unit08.html',
   './apps/unit07.html',
